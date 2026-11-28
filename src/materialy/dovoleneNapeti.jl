@@ -1,4 +1,4 @@
-﻿# ver: 2026-11-20
+﻿# ver: 2026-11-28
 ## Funkce dovoleneNapeti()
 ## Autor: Martin
 ## Funkce Julia v1.13
@@ -8,7 +8,7 @@
 ## Použité balíčky:
 # Unitful
 ## Použité uživatelské funkce:
-#
+# gammaM
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -17,16 +17,19 @@ using Unitful
 $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "materialy", "dovoleneNapeti.md"), String))
 """
 function dovoleneNapeti(N::AbstractString="tah", Z::AbstractString="statický"; 
-    Re=nothing, Rm=nothing, Re0_1=nothing, Re0_2=nothing, 
-    Re_min=nothing, Rm_min=nothing, Rm_tah=nothing, Rm_tlak=nothing, tau_lim=nothing, mat=nothing)
+    druh=nothing, Re=nothing, Rm=nothing, Re0_1=nothing, Re0_2=nothing, 
+    Re_min=nothing, Rm_min=nothing, Rm_tah=nothing, Rm_tlak=nothing, tau_lim=nothing, 
+    mat=nothing)
 Re_zadan = Re !== nothing
 if Re_zadan && mat !== nothing
     error("Příliš zadání. Zadej jen Re= nebo mat=")
 end
+tabulka = nothing
+###############################################################
 # získat proměnné z mat, pokud je zadáno
 if mat !== nothing
     if hasproperty(mat, :tabulka)
-        tabulka = getproperty(mat, :tabulka)
+        tabulka = getproperty(mat, :tabulka) # určije druh tabulky ["ocel", "pryz", "litina", "nezelezne kovy", "plasty", "drevo"]
         #if tabulka in ["ocel", "pryz", "litina", "nezelezne kovy", "plasty", "drevo"]
             if hasproperty(mat, :Re) && Re === nothing
                 Re01 = getproperty(mat, :Re)
@@ -64,6 +67,12 @@ if mat !== nothing
                     Rm_tlak = Rm_tlak01
                 end
             end
+            if hasproperty(mat, :tau_lim) && tau_lim === nothing
+                tau_lim01 = getproperty(mat, :tau_lim)
+                if tau_lim01 !== nothing && !(tau_lim01 isa Number && tau_lim01 == 0)
+                    tau_lim = tau_lim01
+                end
+            end
             if hasproperty(mat, :Re0_1) && Re0_1 === nothing
                 Re0_101 = getproperty(mat, :Re0_1)
                 if Re0_101 !== nothing
@@ -82,102 +91,133 @@ if mat !== nothing
     else
         error("Nerozpoznán druh materiálu neobsahuje proměnnou :tabulka. Výpis: \n$mat")
     end
-end
-#for i01 in [Re, Re_min, Rm, Rm_min, Rm_tah, Rm_tlak, Re0_1, Re0_2]
-if Re !== nothing
-    if Re isa Unitful.AbstractQuantity
-        try
-            Re = ustrip(u"MPa", Re)
-        catch
-            error("Re musí být napětí (např. 250u\"MPa\").")
+else # pokud není zadán `mat`
+    if druh === nothing
+        if Re !== nothing
+            tabulka = "ocel"
+        elseif Re_min !== nothing
+            tabulka = "ocel"
         end
-    elseif !(Re isa Number)
-        error("Re musí být číslo nebo jednotková veličina.")
+    else
+        tabulka = druh
     end
 end
-#end
+#################################################################
+# normalizace hodnot
+normalizujNapeti = function (hodnota, nazev)
+    if hodnota === nothing || hodnota === missing
+        return nothing
+    elseif hodnota isa Unitful.AbstractQuantity
+        try
+            return ustrip(u"MPa", hodnota) # převede na číslo bez jednotek (hodnota dle jednotky)
+        catch
+            error("$nazev musí být napětí (např. 250u\"MPa\").")
+        end
+    elseif hodnota isa Number
+        return hodnota
+    else
+        error("$nazev musí být číslo nebo jednotková veličina.")
+    end
+end
+Re, Re_min, Rm, Rm_min, Rm_tah, Rm_tlak, tau_lim, Re0_1, Re0_2 =
+    map(normalizujNapeti, (Re, Re_min, Rm, Rm_min, Rm_tah, Rm_tlak, tau_lim, Re0_1, Re0_2),
+        ("Re", "Re_min", "Rm", "Rm_min", "Rm_tah", "Rm_tlak", "tau_lim", "Re0_1", "Re0_2"))
 if Re === nothing && Re_min !== nothing
     Re = Re_min
 end
 if Rm === nothing && Rm_min !== nothing
     Rm = Rm_min
 end
-
-if Re === nothing && mat !== nothing
-    if hasproperty(mat, :Re)
-        Re = getproperty(mat, :Re)
-    elseif hasproperty(mat, :Rm_tah) || hasproperty(mat, :Rm_tlak)
-        if N == "tlak" && hasproperty(mat, :Rm_tlak)
-            Re = getproperty(mat, :Rm_tlak)
-        elseif hasproperty(mat, :Rm_tah)
-            Re = getproperty(mat, :Rm_tah)
-        elseif hasproperty(mat, :Rm_tlak)
-            Re = getproperty(mat, :Rm_tlak)
-        else
-            Re = nothing
-        end # konec if
-    else
-        Re = nothing
-    end # konec if
-elseif Re === nothing && mat === nothing
-    error("Zadej Re= nebo mat=")
-end # konec if
-
-if mat !== nothing && hasproperty(mat, :tau_lim)
-    tau_lim = getproperty(mat, :tau_lim)
-    if tau_lim isa Unitful.Quantity
-        tau_lim = uconvert(u"MPa", tau_lim)
-    elseif tau_lim isa Number
-        tau_lim = tau_lim * u"MPa"
-    else
-        tau_lim = nothing
-    end
-    if tau_lim !== nothing && (!isfinite(ustrip(tau_lim)) || ustrip(tau_lim) <= 0)
-        tau_lim = nothing
-    end
-end
-
-if Re !== nothing
-# Ověření jednotek Re
-if !(Re isa Unitful.Quantity)
-    if Re isa Number
-        Re = Re*u"MPa"
-    else # Pokud Re není ani číslo, ani jednotková veličina
-        return nothing
-    end # konec if
-    #error("Vstupní parametr Re musí mít jednotku (např. 250u\"MPa\").")
-end # konec if
-# Ověření druhu namáhání
-if !(N in POVOLENE_N)
-    error("Neznámý druh namáhání: $N. Povolené hodnoty: $(join(POVOLENE_N, ", ")).")
-end # konec if
-# Ověření způsobu zatížení
-if !(Z in POVOLENE_Z)
-    error("Neznámý způsob zatížení: $Z. Povolené hodnoty: $(join(POVOLENE_Z, ", ")).")
-end # konec if
-# Určení bezpečnostního faktoru gammaM podle typu zatížení a namáhání
-
+####################################################################
+# výpočet
 gammaM_value = StrojniSoucasti.gammaM(Z, N)
 # Výpočet dovoleného napětí
+# --- OCEL ---
+if tabulka in ["ocel", "Ocel", "OCEL"]
 sigma = if N in ["tah", "tlak", "ohyb"]
-            Re / gammaM_value # Prostý dělič
-        elseif N in ["střih", "krut"]
-            (tau_lim === nothing ? Re / sqrt(3) : tau_lim) / gammaM_value # Střih/krut: přednostně tau_lim
-        elseif N in ["tah-střih", "tlak-střih", "tah-krut", "tlak-krut", 
-                "tah-ohyb", "tlak-ohyb", "krut-ohyb"]
-            Re / gammaM_value # Prostý dělič
-        elseif N in ["střih-krut", "střih-ohyb"]
-        (tau_lim === nothing ? Re / sqrt(3) : tau_lim) / gammaM_value # Střih/krut: přednostně tau_lim
-        elseif N == "krut-ohyb"
-            (tau_lim === nothing ? Re / sqrt(3) : tau_lim) / gammaM_value # Střih/krut: přednostně tau_lim
-        elseif N == "otlačení"
-            Re / gammaM_value # Speciální případ pro otlačení (rozdělení bezpečnostního faktoru)
-        else # Pokud by se sem dostal, znamená to, že N není v povolených hodnotách, což by mělo být zachyceno dříve.
-            error("Neznámé: $N")
-        end # konec if
-
-return sigma # Vrácení výsledku
-else # Pokud Re není zadáno, vrátíme nothing (nebo případně můžeme zvolit jinou logiku, např. použít mat.Re, pokud je k dispozici).
-    return nothing
+    if Re !== nothing
+        Re / gammaM_value # Prostý dělič
+    else
+        error("Chybí hodnota `Re`. Pro ocel nutné zadat.")
+    end
+elseif N in ["střih", "krut"]
+    if tau_lim !== nothing
+        tau_lim / gammaM_value # Střih/krut: přednostně tau_lim
+    elseif Re !== nothing
+        (Re / sqrt(3)) / gammaM_value
+    else
+        error("Chybí hodnota `tau_lim` nebo `Re`. Pro ocel nutné zadat.")
+    end
+elseif N in ["tah-střih", "tlak-střih", "tah-krut", "tlak-krut", 
+        "tah-ohyb", "tlak-ohyb", "krut-ohyb"]
+    if Re !== nothing
+        Re / gammaM_value # Prostý dělič
+    else
+        error("Chybí hodnota `Re`. Pro ocel nutné zadat.")
+    end
+elseif N in ["střih-krut", "střih-ohyb"]
+    if tau_lim !== nothing
+        tau_lim / gammaM_value # Střih/krut: přednostně tau_lim
+    elseif Re !== nothing
+        (Re / sqrt(3)) / gammaM_value
+    else
+        error("Chybí hodnota `tau_lim` nebo `Re`. Pro ocel nutné zadat.")
+    end
+elseif N == "krut-ohyb"
+    if tau_lim !== nothing
+        tau_lim / gammaM_value # Střih/krut: přednostně tau_lim
+    elseif Re !== nothing
+        (Re / sqrt(3)) / gammaM_value
+    else
+        error("Chybí hodnota `tau_lim` nebo `Re`. Pro ocel nutné zadat.")
+    end
+elseif N == "otlačení"
+    if Re !== nothing
+        Re / gammaM_value # Speciální případ pro otlačení (rozdělení bezpečnostního faktoru)
+    else
+        error("Chybí hodnota `Re`. Pro ocel nutné zadat.")
+    end
+else # Pokud by se sem dostal, znamená to, že N není v povolených hodnotách, což by mělo být zachyceno dříve.
+    error("Neznámé: $N pro $tabulka")
 end # konec if
+# --- LITINA ---
+elseif tabulka in ["litina", "Litina", "LITINA"]
+sigma = if N === "tah"
+    if Rm_tah !== nothing
+        Rm_tah / gammaM_value
+    else
+        error("Chybí hodnota `Rm_tah`. Pro litinu nutné zadat.")
+    end
+elseif N === "tlak"
+    if Rm_tlak !== nothing
+        Rm_tlak / gammaM_value
+    else
+        error("Chybí hodnota `Rm_tlak`. Pro litinu nutné zadat.")
+    end
+elseif N in ["střih", "krut"]
+    if tau_lim !== nothing
+        tau_lim / gammaM_value
+    elseif Rm_tah !== nothing
+        (Rm_tah / sqrt(3)) / gammaM_value
+    else
+        error("Chybí hodnota `tau_lim` nebo `Rm_tah`. Pro litinu nutné zadat.")
+    end
+elseif N in ["ohyb", "otlačení"]
+    if Rm_tah !== nothing
+        Rm_tah / gammaM_value
+    else
+        error("Chybí hodnota `Rm_tah`. Pro litinu nutné zadat.")
+    end
+else # Pokud by se sem dostal, znamená to, že N není v povolených hodnotách, což by mělo být zachyceno dříve.
+    error("Neznámé: $N pro $tabulka")
+end # konec if
+# --- OSTATNÍ ---
+else
+    error("Neznámý druh materiálu dle tabulky materiálu: $tabulka")
+end
+
+sigma!==nothing ? sigma=sigma*u"MPa" : nothing # Vrácení výsledku
+
+return sigma
+
 end # konec funkce dovoleneNapeti

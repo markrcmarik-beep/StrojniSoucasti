@@ -1,17 +1,9 @@
-# ver: 2026-11-21
+# ver: 2026-11-25
 # Testovací skript pro funkci dovoleneNapeti.jl
 
 using StrojniSoucasti, Unitful, Test
 
 @testset "dovoleneNapeti" begin
-    @testset "gammaM" begin
-        @test StrojniSoucasti.gammaM("statický", "tah") == 1.3
-        @test StrojniSoucasti.gammaM("tah", "statický") == 1.3
-        @test StrojniSoucasti.gammaM("statický", "tah-střih") == 1.72
-        @test StrojniSoucasti.gammaM("statický-statický", "tah-střih") == 1.72
-        @test_throws ErrorException StrojniSoucasti.gammaM("cyklické", "tah")
-    end
-
     @testset "faktory z gammaM.toml" begin
         @test isapprox(
             dovoleneNapeti("tah", "statický"; Re=260u"MPa"),
@@ -95,6 +87,12 @@ using StrojniSoucasti, Unitful, Test
         @test dovoleneNapeti("otlačení"; Re=600u"MPa") ==
               dovoleneNapeti("otlačení", "statický"; Re=600u"MPa")
 
+        @test isapprox(
+            dovoleneNapeti("tah", "statický"; Re_min=0.25u"GPa"),
+            (250 / 1.3)u"MPa";
+            rtol=1e-12,
+        )
+
         sigma_s_jednotkou = dovoleneNapeti("tah", "statický"; Re=250u"MPa")
         sigma_bez_jednotky = dovoleneNapeti("tah", "statický"; Re=250)
         @test sigma_bez_jednotky isa Quantity
@@ -169,6 +167,12 @@ using StrojniSoucasti, Unitful, Test
         @test_throws ErrorException dovoleneNapeti(
             "tah", "statický"; Re="250 MPa",
         )
+        for parametr in (:Re_min, :Rm, :Rm_min, :Rm_tah, :Rm_tlak, :Re0_1, :Re0_2)
+            kwargs = NamedTuple{(parametr,)}(("250 MPa",))
+            @test_throws ErrorException dovoleneNapeti(
+                "tah", "statický"; kwargs...,
+            )
+        end
         @test_throws ErrorException dovoleneNapeti(
             "zkrutování", "statický"; Re=250u"MPa",
         )

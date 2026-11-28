@@ -1,4 +1,4 @@
-# ver: 2026-11-21
+# ver: 2026-11-26
 ## Funkce gammaM()
 ## Autor: Martin
 ## Funkce Julia v1.13
@@ -14,7 +14,11 @@
 #
 using TOML
 
-const GAMMA_M_BASE = begin
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "materialy", "gammaM.md"), String))
+"""
+function gammaM(Z::AbstractString, N::AbstractString)
+gamma_m_base = begin
     raw = TOML.parsefile(joinpath(@__DIR__, "gammaM.toml"))
     base = Dict{Tuple{String,String},Float64}()
     z_values = String[]
@@ -38,33 +42,33 @@ const GAMMA_M_BASE = begin
     base
 end
 
-const ZS = sort!(unique([z for (z, _) in keys(GAMMA_M_BASE)]))
-const NS_SIMPLE =
-    sort!(unique([n for (_, n) in keys(GAMMA_M_BASE)]))
+zs = sort!(unique([z for (z, _) in keys(gamma_m_base)]))
+ns_simple =
+    sort!(unique([n for (_, n) in keys(gamma_m_base)]))
 
-const GAMMA_M_TABLE = begin
+gamma_m_table = begin
     table = Dict{Tuple{String,String},Float64}()
-    for ((Z, N), value) in GAMMA_M_BASE
-        table[(Z, N)] = value
+    for ((z, n), value) in gamma_m_base
+        table[(z, n)] = value
     end
 
     combo_factor = 1.15
-    for Z1 in ZS, Z2 in ZS
+    for Z1 in zs, Z2 in zs
         z_key = string(Z1, "-", Z2)
-        for N in NS_SIMPLE
-            table[(z_key, N)] =
-                max(GAMMA_M_BASE[(Z1, N)], GAMMA_M_BASE[(Z2, N)])
+        for n in ns_simple
+            table[(z_key, n)] =
+                max(gamma_m_base[(Z1, n)], gamma_m_base[(Z2, n)])
         end
-        for i in eachindex(NS_SIMPLE)
-            for j in (i + 1):lastindex(NS_SIMPLE)
-                a = NS_SIMPLE[i]
-                b = NS_SIMPLE[j]
+        for i in eachindex(ns_simple)
+            for j in (i + 1):lastindex(ns_simple)
+                a = ns_simple[i]
+                b = ns_simple[j]
                 n_key = string(a, "-", b)
                 candidates = (
-                    GAMMA_M_BASE[(Z1, a)],
-                    GAMMA_M_BASE[(Z2, b)],
-                    GAMMA_M_BASE[(Z1, b)],
-                    GAMMA_M_BASE[(Z2, a)],
+                    gamma_m_base[(Z1, a)],
+                    gamma_m_base[(Z2, b)],
+                    gamma_m_base[(Z1, b)],
+                    gamma_m_base[(Z2, a)],
                 )
                 value = round(maximum(candidates) * combo_factor; digits=2)
                 table[(z_key, n_key)] = value
@@ -75,27 +79,23 @@ const GAMMA_M_TABLE = begin
     table
 end
 
-const POVOLENE_N =
-    sort!(unique([n for (_, n) in keys(GAMMA_M_TABLE)]))
-const POVOLENE_Z =
-    sort!(unique([z for (z, _) in keys(GAMMA_M_TABLE)]))
+povolene_n =
+    sort!(unique([n for (_, n) in keys(gamma_m_table)]))
+povolene_z =
+    sort!(unique([z for (z, _) in keys(gamma_m_table)]))
 
-"""
-$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "materialy", "gammaM.md"), String))
-"""
-function gammaM(Z::AbstractString, N::AbstractString)
-    if !(Z in POVOLENE_Z) && N in POVOLENE_Z && Z in POVOLENE_N
+    if !(Z in povolene_z) && N in povolene_z && Z in povolene_n
         Z, N = N, Z
     end
 
     key = (Z, N)
-    if haskey(GAMMA_M_TABLE, key)
-        return GAMMA_M_TABLE[key]
+    if haskey(gamma_m_table, key)
+        return gamma_m_table[key]
     end
     if !occursin("-", Z) && occursin("-", N)
         combined_key = (string(Z, "-", Z), N)
-        if haskey(GAMMA_M_TABLE, combined_key)
-            return GAMMA_M_TABLE[combined_key]
+        if haskey(gamma_m_table, combined_key)
+            return gamma_m_table[combined_key]
         end
     end
 

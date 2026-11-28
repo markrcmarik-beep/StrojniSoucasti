@@ -1,4 +1,4 @@
-﻿# ver: 2026-10-22
+﻿# ver: 2026-11-25
 using Test
     # body
     include("body_test/bdu2b_test.jl")
@@ -14,14 +14,16 @@ using Test
     include("matematika_test/parse_numeric_smart_test.jl")
     include("matematika_test/vyhodnot_vyraz_test.jl")
     # materialy
-    include("materialy_test/materialy_test.jl")
+
     include("materialy_test/_materialyNactiDB_test.jl")
+    include("materialy_test/dovoleneNapeti_test.jl")
+    include("materialy_test/gammaM_test.jl")
+    include("materialy_test/materialy_test.jl")
     include("materialy_test/materialyObecne_test.jl")
     include("materialy_test/materialyCSN_test.jl")
     include("materialy_test/materialyDIN_test.jl")
     include("materialy_test/materialyEN_test.jl")
     include("materialy_test/materialyISO_test.jl")
-    include("materialy_test/dovoleneNapeti_test.jl")
     include("materialy_test/mezUnavy_test.jl")
     # namahani
     include("namahani_test/namahanitah_test.jl")
