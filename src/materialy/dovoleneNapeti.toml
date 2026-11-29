@@ -1,0 +1,8 @@
+# schema_version = "1.0.0"
+
+[zamena_dovnap]
+"ocel" = ["Ocel", "OCEL"]
+"litina" = ["Litina", "LITINA"]
+"pryz" = ["pryž", "Pryž", "PRYŽ", "Pryz", "PRYZ"]
+"plast" = ["tvářený za tepla", "tváření za tepla"]
+"drevo" = ["zušlechtěný", "zušlechtění"]

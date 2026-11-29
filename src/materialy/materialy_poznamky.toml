@@ -30,12 +30,12 @@ schema_version = "1.0.0"
 # 1x xxx.x9 - zpracováno podle dohodnutého předpisu
 # ----------------------------------------------------------
 
-[zamena]
+[zamena_materialy]
 "žíháno" = ["žíhaný", "žíhat"]
 "tepelně nezpracováno" = ["tepelně nezpracováný", "nezpracovaný"]
-"tvářený za studena" = []
-"tvářený za tepla" = []
-"zušlechtěno" = []
-"kaleno" = []
-"nitridovat" = []
-"cementovat" = []
+"tvářený za studena" = ["tvářený za studena", "tváření za studena"]
+"tvářený za tepla" = ["tvářený za tepla", "tváření za tepla"]
+"zušlechtěno" = ["zušlechtěný", "zušlechtění"]
+"kaleno" = ["kalený", "kalení"]
+"nitridovat" = ["nitridováno", "nitridace"]
+"cementovat" = ["cementováno", "cementace"]

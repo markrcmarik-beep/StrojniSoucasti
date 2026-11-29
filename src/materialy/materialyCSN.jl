@@ -1,4 +1,4 @@
-﻿# ver: 2026-10-13
+﻿# ver: 2026-11-29
 ## Funkce: materialyCSN()
 ## Autor: Martin
 #
@@ -54,7 +54,7 @@ function materialyCSN(db, name::AbstractString)::Union{Dict{String, Any},
         (index === nothing ? "" : "." * index)
         poznamkyD = ""
         if !isempty(poznamky)
-            zamena = TOML.parsefile(joinpath(StrojniSoucasti.cesta_materialy, "materialy_poznamky.toml"))["zamena"]
+            zamena = TOML.parsefile(joinpath(StrojniSoucasti.cesta_materialy, "materialy_poznamky.toml"))["zamena_materialy"]
             povolene_poznamky = collect(keys(zamena))
             for p in poznamky
                 for (cil, varianty) in zamena
@@ -100,7 +100,7 @@ function materialyCSN(db, name::AbstractString)::Union{Dict{String, Any},
         (index === nothing ? "" : "." * index)
         poznamkyD = ""
         if !isempty(poznamky)
-            zamena = TOML.parsefile(joinpath(StrojniSoucasti.cesta_materialy, "materialy_poznamky.toml"))["zamena"]
+            zamena = TOML.parsefile(joinpath(StrojniSoucasti.cesta_materialy, "materialy_poznamky.toml"))["zamena_materialy"]
             povolene_poznamky = collect(keys(zamena))
             for p in poznamky
                 for (cil, varianty) in zamena

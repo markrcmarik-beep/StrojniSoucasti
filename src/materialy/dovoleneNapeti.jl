@@ -1,4 +1,4 @@
-﻿# ver: 2026-11-28
+﻿# ver: 2026-11-29
 ## Funkce dovoleneNapeti()
 ## Autor: Martin
 ## Funkce Julia v1.13
@@ -29,77 +29,124 @@ tabulka = nothing
 # získat proměnné z mat, pokud je zadáno
 if mat !== nothing
     if hasproperty(mat, :tabulka)
+        zamena_dovnap = TOML.parsefile(joinpath(StrojniSoucasti.cesta_materialy, 
+            "dovoleneNapeti.toml"))["zamena_dovnap"]
+        povolene_tabulka = collect(keys(zamena_dovnap))
         tabulka = getproperty(mat, :tabulka) # určije druh tabulky ["ocel", "pryz", "litina", "nezelezne kovy", "plasty", "drevo"]
-        #if tabulka in ["ocel", "pryz", "litina", "nezelezne kovy", "plasty", "drevo"]
-            if hasproperty(mat, :Re) && Re === nothing
-                Re01 = getproperty(mat, :Re)
-                if Re01 !== nothing
-                    Re = Re01
-                end
+        if !(tabulka in povolene_tabulka)
+            error("Nepodporovaný druh materiálu: $tabulka. Proměnná :tabulka. 
+                Povolené druhy: $(join(povolene_tabulka, ", "))")
+        end
+        if hasproperty(mat, :Re) && Re === nothing
+            Re01 = getproperty(mat, :Re)
+            if Re01 !== nothing
+                Re = Re01
             end
-            if hasproperty(mat, :Re_min) && Re_min === nothing
+        end
+        if hasproperty(mat, :Re_min) && Re_min === nothing
                 Re_min01 = getproperty(mat, :Re_min)
                 if Re_min01 !== nothing
                     Re_min = Re_min01
                 end
-            end
-            if hasproperty(mat, :Rm) && Rm === nothing
+        end
+        if hasproperty(mat, :Rm) && Rm === nothing
                 Rm01 = getproperty(mat, :Rm)
                 if Rm01 !== nothing
                     Rm = Rm01
                 end
-            end
-            if hasproperty(mat, :Rm_min) && Rm_min === nothing
+        end
+        if hasproperty(mat, :Rm_min) && Rm_min === nothing
                 Rm_min01 = getproperty(mat, :Rm_min)
                 if Rm_min01 !== nothing
                     Rm_min = Rm_min01
                 end
-            end
-            if hasproperty(mat, :Rm_tah) && Rm_tah === nothing
+        end
+        if hasproperty(mat, :Rm_tah) && Rm_tah === nothing
                 Rm_tah01 = getproperty(mat, :Rm_tah)
                 if Rm_tah01 !== nothing
                     Rm_tah = Rm_tah01
                 end
-            end
-            if hasproperty(mat, :Rm_tlak) && Rm_tlak === nothing
+        end
+        if hasproperty(mat, :Rm_tlak) && Rm_tlak === nothing
                 Rm_tlak01 = getproperty(mat, :Rm_tlak)
                 if Rm_tlak01 !== nothing
                     Rm_tlak = Rm_tlak01
                 end
-            end
-            if hasproperty(mat, :tau_lim) && tau_lim === nothing
+        end
+        if hasproperty(mat, :tau_lim) && tau_lim === nothing
                 tau_lim01 = getproperty(mat, :tau_lim)
                 if tau_lim01 !== nothing && !(tau_lim01 isa Number && tau_lim01 == 0)
                     tau_lim = tau_lim01
                 end
-            end
-            if hasproperty(mat, :Re0_1) && Re0_1 === nothing
+        end
+        if hasproperty(mat, :Re0_1) && Re0_1 === nothing
                 Re0_101 = getproperty(mat, :Re0_1)
                 if Re0_101 !== nothing
                     Re0_1 = Re0_101
                 end
-            end
-            if hasproperty(mat, :Re0_2) && Re0_2 === nothing
+        end
+        if hasproperty(mat, :Re0_2) && Re0_2 === nothing
                 Re0_201 = getproperty(mat, :Re0_2)
                 if Re0_201 !== nothing
                     Re0_2 = Re0_201
                 end
-            end
-        #else
-        #    error("Nepodporovaný druh materiálu: $tabulka, proměnná :tabulka.")
-        #end
+        end
     else
         error("Nerozpoznán druh materiálu neobsahuje proměnnou :tabulka. Výpis: \n$mat")
     end
 else # pokud není zadán `mat`
-    if druh === nothing
+    if druh === nothing && tabulka === nothing
         if Re !== nothing
             tabulka = "ocel"
         elseif Re_min !== nothing
             tabulka = "ocel"
         end
-    else
-        tabulka = druh
+    elseif druh !== nothing  && druh isa AbstractString
+        zamena_dovnap = TOML.parsefile(joinpath(StrojniSoucasti.cesta_materialy, 
+            "dovoleneNapeti.toml"))["zamena_dovnap"]
+        povolene_tabulka = collect(keys(zamena_dovnap))
+        if druh in povolene_tabulka
+            tabulka = druh
+        else
+            for p1 in druh
+                for (cil, varianty) in zamena_dovnap
+                    if p1 in varianty
+                        p1 = cil
+                        break # nalezeno, ukončíme cyklus
+                    end
+                end
+                if p1 in povolene_tabulka
+                    druh = p1
+                    tabulka = druh
+                    break # nalezeno, ukončíme cyklus
+                end
+            end
+            if !(tabulka in povolene_tabulka)
+                error("Nepodporovaný druh materiálu: $druh. Povolené druhy: $(join(povolene_tabulka, ", "))")
+            end
+        end
+    elseif tabulka !== nothing && tabulka isa AbstractString
+        if tabulka in povolene_tabulka
+            druh = tabulka
+            tabulka = tabulka
+        else
+            for p1 in tabulka
+                for (cil, varianty) in zamena_dovnap
+                    if p1 in varianty
+                        p1 = cil
+                        break # nalezeno, ukončíme cyklus
+                    end
+                end
+                if p1 in povolene_tabulka
+                    tabulka = tabulka
+                    break # nalezeno, ukončíme cyklus
+                end
+            end
+            if !(tabulka in povolene_tabulka)
+                error("Nepodporovaný druh materiálu: $tabulka. Povolené druhy: $(join(povolene_tabulka, ", "))")
+            end
+        end
+
     end
 end
 #################################################################
@@ -133,7 +180,7 @@ end
 gammaM_value = StrojniSoucasti.gammaM(Z, N)
 # Výpočet dovoleného napětí
 # --- OCEL ---
-if tabulka in ["ocel", "Ocel", "OCEL"]
+if tabulka in ["ocel"]
 sigma = if N in ["tah", "tlak", "ohyb"]
     if Re !== nothing
         Re / gammaM_value # Prostý dělič
@@ -181,7 +228,7 @@ else # Pokud by se sem dostal, znamená to, že N není v povolených hodnotách
     error("Neznámé: $N pro $tabulka")
 end # konec if
 # --- LITINA ---
-elseif tabulka in ["litina", "Litina", "LITINA"]
+elseif tabulka in ["litina"]
 sigma = if N === "tah"
     if Rm_tah !== nothing
         Rm_tah / gammaM_value
@@ -208,6 +255,10 @@ elseif N in ["ohyb", "otlačení"]
     else
         error("Chybí hodnota `Rm_tah`. Pro litinu nutné zadat.")
     end
+# --- PRYŽ ---
+elseif tabulka in ["pryz"]
+singma = if N === "tah"
+end
 else # Pokud by se sem dostal, znamená to, že N není v povolených hodnotách, což by mělo být zachyceno dříve.
     error("Neznámé: $N pro $tabulka")
 end # konec if
