@@ -1,4 +1,4 @@
-﻿# ver: 2026-11-29
+﻿# ver: 2026-12-04
 ## Funkce dovoleneNapeti()
 ## Autor: Martin
 ## Funkce Julia v1.13
@@ -8,7 +8,7 @@
 ## Použité balíčky:
 # Unitful
 ## Použité uživatelské funkce:
-# gammaM
+# bezpecnostgammaMgammaM
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -20,10 +20,6 @@ function dovoleneNapeti(N::AbstractString="tah", Z::AbstractString="statický";
     druh=nothing, Re=nothing, Rm=nothing, Re0_1=nothing, Re0_2=nothing, 
     Re_min=nothing, Rm_min=nothing, Rm_tah=nothing, Rm_tlak=nothing, tau_lim=nothing, 
     mat=nothing)
-Re_zadan = Re !== nothing
-if Re_zadan && mat !== nothing
-    error("Příliš zadání. Zadej jen Re= nebo mat=")
-end
 tabulka = nothing
 ###############################################################
 # získat proměnné z mat, pokud je zadáno
@@ -37,64 +33,25 @@ if mat !== nothing
             error("Nepodporovaný druh materiálu: $tabulka. Proměnná :tabulka. 
                 Povolené druhy: $(join(povolene_tabulka, ", "))")
         end
-        if hasproperty(mat, :Re) && Re === nothing
-            Re01 = getproperty(mat, :Re)
-            if Re01 !== nothing
-                Re = Re01
+(Re, Re_min, Rm, Rm_min, Rm_tah, Rm_tlak, tau_lim, Re0_1, Re0_2) =
+    map((nazev, aktualni) -> begin
+            if aktualni === nothing && hasproperty(mat, nazev)
+                hodnota = getproperty(mat, nazev)
+
+                if hodnota !== nothing && hodnota isa Number
+                    return hodnota
+                end
             end
-        end
-        if hasproperty(mat, :Re_min) && Re_min === nothing
-                Re_min01 = getproperty(mat, :Re_min)
-                if Re_min01 !== nothing
-                    Re_min = Re_min01
-                end
-        end
-        if hasproperty(mat, :Rm) && Rm === nothing
-                Rm01 = getproperty(mat, :Rm)
-                if Rm01 !== nothing
-                    Rm = Rm01
-                end
-        end
-        if hasproperty(mat, :Rm_min) && Rm_min === nothing
-                Rm_min01 = getproperty(mat, :Rm_min)
-                if Rm_min01 !== nothing
-                    Rm_min = Rm_min01
-                end
-        end
-        if hasproperty(mat, :Rm_tah) && Rm_tah === nothing
-                Rm_tah01 = getproperty(mat, :Rm_tah)
-                if Rm_tah01 !== nothing
-                    Rm_tah = Rm_tah01
-                end
-        end
-        if hasproperty(mat, :Rm_tlak) && Rm_tlak === nothing
-                Rm_tlak01 = getproperty(mat, :Rm_tlak)
-                if Rm_tlak01 !== nothing
-                    Rm_tlak = Rm_tlak01
-                end
-        end
-        if hasproperty(mat, :tau_lim) && tau_lim === nothing
-                tau_lim01 = getproperty(mat, :tau_lim)
-                if tau_lim01 !== nothing && !(tau_lim01 isa Number && tau_lim01 == 0)
-                    tau_lim = tau_lim01
-                end
-        end
-        if hasproperty(mat, :Re0_1) && Re0_1 === nothing
-                Re0_101 = getproperty(mat, :Re0_1)
-                if Re0_101 !== nothing
-                    Re0_1 = Re0_101
-                end
-        end
-        if hasproperty(mat, :Re0_2) && Re0_2 === nothing
-                Re0_201 = getproperty(mat, :Re0_2)
-                if Re0_201 !== nothing
-                    Re0_2 = Re0_201
-                end
-        end
+
+            aktualni
+        end,
+        (:Re, :Re_min, :Rm, :Rm_min, :Rm_tah, :Rm_tlak, :tau_lim, :Re0_1, :Re0_2),
+        (Re, Re_min, Rm, Rm_min, Rm_tah, Rm_tlak, tau_lim, Re0_1, Re0_2))
     else
         error("Nerozpoznán druh materiálu neobsahuje proměnnou :tabulka. Výpis: \n$mat")
     end
 else # pokud není zadán `mat`
+    # pokud není zadán `druh` ani `tabulka`, nastavíme výchozí hodnotu na "ocel"
     if druh === nothing && tabulka === nothing
         if Re !== nothing
             tabulka = "ocel"
@@ -146,7 +103,8 @@ else # pokud není zadán `mat`
                 error("Nepodporovaný druh materiálu: $tabulka. Povolené druhy: $(join(povolene_tabulka, ", "))")
             end
         end
-
+    else
+        error("Nepodporovaný druh materiálu: $druh. Povolené druhy: $(join(povolene_tabulka, ", "))")
     end
 end
 #################################################################
@@ -177,7 +135,7 @@ if Rm === nothing && Rm_min !== nothing
 end
 ####################################################################
 # výpočet
-gammaM_value = StrojniSoucasti.gammaM(Z, N)
+gammaM_value = StrojniSoucasti.bezpecnostgammaM(Z, N)
 # Výpočet dovoleného napětí
 # --- OCEL ---
 if tabulka in ["ocel"]

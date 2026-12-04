@@ -1,10 +1,10 @@
-# ver: 2026-11-25
+# ver: 2026-12-04
 # Testovací skript pro funkci dovoleneNapeti.jl
 
 using StrojniSoucasti, Unitful, Test
 
 @testset "dovoleneNapeti" begin
-    @testset "faktory z gammaM.toml" begin
+    @testset "faktory z bezpecnostgammaM.toml" begin
         @test isapprox(
             dovoleneNapeti("tah", "statický"; Re=260u"MPa"),
             200u"MPa";
@@ -126,6 +126,7 @@ using StrojniSoucasti, Unitful, Test
 
         litina = materialy("422420")
         @test !isnothing(litina)
+        @test ismissing(litina.tau_lim)
         @test isapprox(
             dovoleneNapeti("tah", "statický"; mat=litina),
             (200 / 1.3)u"MPa";

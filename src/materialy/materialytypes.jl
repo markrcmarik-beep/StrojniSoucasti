@@ -146,3 +146,26 @@ struct MaterialPlast
     rho::Union{Missing, Float64} # hustota [kg/m^3]
     rho_unit::String        # jednotka hustoty
 end
+
+struct MaterialDrevo
+    tabulka::String         # název tabulky
+    name::String            # název
+    nameObecne::String      # název obecný
+    nameISO::String         # název ISO (nepovinné)
+    nameCSN::String         # název ČSN (nepovinné)
+    nameDIN::String         # název DIN (nepovinné)
+    nameENcislo::String     # název EN číslo (nepovinné)
+    nameENznacka::String    # název EN značka (nepovinné)
+    standard::String        # norma (nepovinné)
+    druh::String            # druh dřeva (např. "buk", "dub", "javor")
+    hardness::Union{Missing, Float64} # tvrdost [ShD]
+    hardness_unit::String   # jednotka tvrdosti
+    E::Union{Missing, Float64} # Modul pružnosti (Youngův modul) [MPa]
+    E_unit::String          # jednotka modulu pružnosti
+    G::Union{Missing, Float64} # Modul smyku [MPa]
+    G_unit::String          # jednotka modulu smyku
+    ny::Union{Missing, Float64} # Poissonovo číslo
+    ny_unit::String         # jednotka Poissonova čísla
+    rho::Union{Missing, Float64} # hustota [kg/m^3]
+    rho_unit::String        # jednotka hustoty
+end

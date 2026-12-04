@@ -34,12 +34,12 @@ mat = materialy(name)
 ## Vstupní proměnné:
 - `name::AbstractString` – označení materiálu, například `"S235"`, `"11373"` nebo `"S235JR+N"`. Funkce předává označení jednotlivým vyhledávacím funkcím; automatické oříznutí okrajů, odstranění mezer ani převod na velká písmena není zaručen.
 ## Výstupní proměnné:
-- Pokud materiál nebyl nalezen nebo jeho druh není podporován, vrací `nothing`. Jinak vrací jednu z datových struktur `MaterialOcel`, `MaterialNezelezneKovy`, `MaterialLitina`, `MaterialPryz` nebo `MaterialPlast`.
+- Pokud materiál nebyl nalezen nebo jeho druh není podporován, vrací `nothing`. Jinak vrací jednu z datových struktur `MaterialOcel`, `MaterialNezelezneKovy`, `MaterialLitina`, `MaterialPryz`, `MaterialPlast`, `MaterialDrevo`.
 - Všechny uvedené typy mají mimo jiné pole `name`, `standard`, `druh`, `E`, `E_unit`, `G`, `G_unit`, `ny`, `ny_unit`, `rho` a `rho_unit`. Další pole se liší podle typu: například `Re` u oceli, `Rp0_2` u neželezných kovů, `Rm_tah` u litiny a `hardness` u pryže a plastů. Jednotky veličin jsou uvedeny v odpovídajících polích s příponou `_unit`.
 - Číselné vlastnosti mají typ `Union{Missing, Float64}`; jejich hodnota proto může být `missing`.
 
 ### MaterialOcel::struct
-    tabulka::String             # název tabulky
+    tabulka::String             # název tabulky ["ocel", "pryz", "litina", "nezelezne kovy", "plasty", "drevo"]
     name::String                # název
     nameObecne::String          # název obecný
     nameISO::String             # název ISO (nepovinné)

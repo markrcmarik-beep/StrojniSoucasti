@@ -41,7 +41,7 @@ include("matematika/vyhodnot_vyraz.jl")
 #include("materialy/reduction.jl")
 #include("materialy/select.jl")
 #include("materialy/materialytypes.jl")
-include("materialy/gammaM.jl")
+include("materialy/bezpecnostgammaM.jl")
 include("materialy/dovoleneNapeti.jl") # dovolená napětí
 include("materialy/materialy.jl")
 include("materialy/materialyDIN.jl")

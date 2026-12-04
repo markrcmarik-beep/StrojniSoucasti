@@ -1,10 +1,10 @@
-# ver: 2026-11-26
-## Funkce gammaM()
+# ver: 2026-12-02
+## Funkce bezpecnostgammaM()
 ## Autor: Martin
 ## Funkce Julia v1.13
 #
 ## Cesta uvnitř balíčku:
-# StrojniSoucasti/src/materialy/gammaM.jl
+# StrojniSoucasti/src/materialy/bezpecnostgammaM.jl
 ## Použité balíčky:
 # TOML
 ## Použité uživatelské funkce:
@@ -15,18 +15,18 @@
 using TOML
 
 """
-$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "materialy", "gammaM.md"), String))
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "materialy", "bezpecnostgammaM.md"), String))
 """
-function gammaM(Z::AbstractString, N::AbstractString)
+function bezpecnostgammaM(Z::AbstractString, N::AbstractString)
 gamma_m_base = begin
-    raw = TOML.parsefile(joinpath(@__DIR__, "gammaM.toml"))
+    raw = TOML.parsefile(joinpath(@__DIR__, "bezpecnostgammaM.toml"))
     base = Dict{Tuple{String,String},Float64}()
     z_values = String[]
     n_values = String[]
 
     for (Z, row_any) in raw
         row_any isa AbstractDict ||
-            error("Neplatná sekce '$Z' v gammaM.toml.")
+            error("Neplatná sekce '$Z' v bezpecnostgammaM.toml.")
         push!(z_values, String(Z))
         for (N, v_any) in row_any
             push!(n_values, String(N))
@@ -37,7 +37,7 @@ gamma_m_base = begin
     unique_n = unique(n_values)
     for Z in unique(z_values), N in unique_n
         haskey(base, (Z, N)) ||
-            error("V gammaM.toml chybí hodnota pro Z='$Z', N='$N'.")
+            error("V bezpecnostgammaM.toml chybí hodnota pro Z='$Z', N='$N'.")
     end
     base
 end

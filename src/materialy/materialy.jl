@@ -1,4 +1,4 @@
-﻿# ver: 2026-11-17
+﻿# ver: 2026-12-04
 ## Funkce: materialy()
 ## Autor: Martin
 ## Funkce Julia v1.13
@@ -68,16 +68,14 @@ function materialy(name::AbstractString)
             VVnormy = "obecne"
         end
     end
+    SQLite.close(DB)
 
     if VV !== nothing
         VVdruh = VV["VVdruh"]
-        if get(VV, "druh", "") in ["konstrukční ocel", "ocel", "nástrojová ocel", 
-            "nerezová ocel", "legovaná ocel", "uhlíková ocel", 
-            "ocel pro tepelné zpracování", "ocel na odlitky", "ocel na pružiny", 
-            "ocel na ložiska", "ocel na kolejnice", "ocel na dráty", "ocel na plechy", 
-            "ocel na trubky", "ocel na tyče", "ocel na profily"]
+        # --- OCEL ---
+        if VVdruh == "ocel"
             return construct(:MaterialOcel,
-                VVdruh, # název tabulky
+                VVdruh, # název tabulky (ocel)
                 VVnormy == "ČSN" ? get(VV, "name_CSN", name)::String : 
                 VVnormy == "EN" ? get(VV, "name_EN", name)::String : 
                 VVnormy == "DIN" ? get(VV, "name_DIN", name)::String : 
@@ -91,37 +89,35 @@ function materialy(name::AbstractString)
                 get(VV, "znacka_EN", "")::String, # název materiálu DIN
                 get(VV, "norma_CSN", "")::String, # norma (nepovinné)
                 get(VV, "druh", "")::String, # norma (nepovinné)
-                tofloat(get(VV, "Re", 0)), # meze kluzu
+                tofloat(get(VV, "Re", missing)), # meze kluzu
                 "MPa", # jednotka meze kluzu
-                tofloat(get(VV, "Rm_min", 0)), # meze pevnosti
+                tofloat(get(VV, "Rm_min", missing)), # meze pevnosti
                 "MPa", # jednotka meze pevnosti
-                tofloat(get(VV, "Rm_max", 0)), # meze pevnosti max
+                tofloat(get(VV, "Rm_max", missing)), # meze pevnosti max
                 "MPa", # jednotka meze pevnosti max
-                tofloat(get(VV, "A", 0)), # prodloužení
+                tofloat(get(VV, "A", missing)), # prodloužení
                 "%", # jednotka prodloužení
-                tofloat(get(VV, "KV", 0)), # houževnatost KV
+                tofloat(get(VV, "KV", missing)), # houževnatost KV
                 "J", # jednotka houževnatosti KV
-                tofloat(get(VV, "T_KV", 0)), # teplota KV
+                tofloat(get(VV, "T_KV", missing)), # teplota KV
                 "°C", # jednotka teploty KV
                 get(VV, "svaritelnost", "")::String, # popis svařitelnosti
                 Bool(get(VV, "weldable", false)), # svařitelnost
-                tofloat(get(VV, "thickness_max", 0)), # max tloušťka
+                tofloat(get(VV, "thickness_max", missing)), # max tloušťka
                 "mm", # jednotka max tloušťky
-                tofloat(get(VV, "E", 0)), # modul pružnosti
+                tofloat(get(VV, "E", missing)), # modul pružnosti
                 "GPa", # jednotka modulu pružnosti
-                tofloat(get(VV, "G", 0)), # modul smyku
+                tofloat(get(VV, "G", missing)), # modul smyku
                 "GPa", # jednotka modulu smyku
-                tofloat(get(VV, "ny", 0)), # Poissonovo číslo
+                tofloat(get(VV, "ny", missing)), # Poissonovo číslo
                 "-", # jednotka Poissonova čísla
-                tofloat(get(VV, "rho", 0)), # hustota
+                tofloat(get(VV, "rho", missing)), # hustota
                 "kg/m^3" # jednotka hustoty
             )
-        elseif get(VV, "druh", "") in ["šedá litina", "litina", "tvárná litina", 
-            "spheroidalní litina", "šedá litina s kuličkovým grafitem", 
-            "tvárná litina s kuličkovým grafitem", "šedá litina s lamelárním grafitem", 
-            "tvárná litina s lamelárním grafitem"]
+        # --- LITINA ---
+        elseif VVdruh == "litina"
             return construct(:MaterialLitina,
-                VVdruh, # název tabulky
+                VVdruh, # název tabulky (litina)
                 VVnormy == "ČSN" ? get(VV, "name_CSN", name)::String : 
                 VVnormy == "EN" ? get(VV, "name_EN", name)::String : 
                 VVnormy == "DIN" ? get(VV, "name_DIN", name)::String : 
@@ -135,34 +131,31 @@ function materialy(name::AbstractString)
                 get(VV, "znacka_EN", "")::String, # název materiálu DIN
                 get(VV, "norma_CSN", "")::String, # norma (nepovinné)
                 get(VV, "druh", "")::String, # typ litiny
-                tofloat(get(VV, "Rm", 0)), # mez pevnosti v tahu
+                tofloat(get(VV, "Rm", missing)), # mez pevnosti v tahu
                 "MPa", # jednotka meze pevnosti v tahu
-                tofloat(get(VV, "Rm_tlak", 0)), # mez pevnosti v tlaku
+                tofloat(get(VV, "Rm_tlak", missing)), # mez pevnosti v tlaku
                 "MPa", # jednotka meze pevnosti v tlaku
-                tofloat(get(VV, "tau_lim", 0.5 * tofloat(get(VV, "Rm_tah", 0)))), # mez smykové pevnosti
+                tofloat(get(VV, "tau_lim", missing)), # mez smykové pevnosti
                 "MPa", # jednotka meze smykové pevnosti
-                tofloat(get(VV, "A", 0)), # prodloužení
+                tofloat(get(VV, "A", missing)), # prodloužení
                 "%", # jednotka prodloužení
-                tofloat(get(VV, "tvrdost_HB_min", 0)), # tvrdost Brinell min
+                tofloat(get(VV, "tvrdost_HB_min", missing)), # tvrdost Brinell min
                 "HB", # jednotka tvrdosti Brinell min
-                tofloat(get(VV, "tvrdost_HB_max", 0)), # tvrdost Brinell max
+                tofloat(get(VV, "tvrdost_HB_max", missing)), # tvrdost Brinell max
                 "HB", # jednotka tvrdosti Brinell max
-                tofloat(get(VV, "E", 0)), # modul pružnosti
+                tofloat(get(VV, "E", missing)), # modul pružnosti
                 "GPa", # jednotka modulu pružnosti
-                tofloat(get(VV, "G", 0)), # modul smyku
+                tofloat(get(VV, "G", missing)), # modul smyku
                 "GPa", # jednotka modulu smyku
-                tofloat(get(VV, "ny", 0)), # Poissonovo číslo
+                tofloat(get(VV, "ny", missing)), # Poissonovo číslo
                 "-", # jednotka Poissonova čísla
-                tofloat(get(VV, "rho", 0)), # hustota
+                tofloat(get(VV, "rho", missing)), # hustota
                 "kg/m^3" # jednotka hustoty
             )
-        elseif get(VV, "druh", "") in ["Slitina mědi", "Elektrolytická měď", "Měď", 
-            "Slitina hliníku", "Hliník", "Slitina titanu", "Titan", "Slitina zinku", 
-            "Zinek", "Slitina niklu", "Niklová slitina", "Slitina cínu", "Cín",
-            "Slitina olova", "Olovo", "Slitina wolframu", "Wolfram", "Slitina kobaltu", 
-            "Kobalt", "Slitina zirkonia",]
+        # --- NEŽELEZNÉ KOVY ---
+        elseif VVdruh == "nezelezne kovy"
             return construct(:MaterialNezelezneKovy,
-                VVdruh, # název tabulky
+                VVdruh, # název tabulky (neželezné kovy)
                 VVnormy == "ČSN" ? get(VV, "name_CSN", name)::String : 
                 VVnormy == "EN" ? get(VV, "name_EN", name)::String : 
                 VVnormy == "DIN" ? get(VV, "name_DIN", name)::String : 
@@ -176,27 +169,27 @@ function materialy(name::AbstractString)
                 get(VV, "znacka_EN", "")::String, # název materiálu DIN
                 get(VV, "normy", "")::String, # hledaný sloupec v databázi (např. ČSN, EN, DIN, ISO, -)
                 get(VV, "druh", "")::String, # druh kovu
-                tofloat(get(VV, "Rp0_2", 0)), # mez kluzu
+                tofloat(get(VV, "Rp0_2", missing)), # mez kluzu
                 "MPa", # jednotka meze kluzu
-                tofloat(get(VV, "Rm_min", 0)), # minimální mez pevnosti
+                tofloat(get(VV, "Rm_min", missing)), # minimální mez pevnosti
                 "MPa", # jednotka minimální meze pevnosti
-                tofloat(get(VV, "Rm_max", 0)), # maximální mez pevnosti
+                tofloat(get(VV, "Rm_max", missing)), # maximální mez pevnosti
                 "MPa", # jednotka maximální meze pevnosti
-                tofloat(get(VV, "A", 0)), # prodloužení
+                tofloat(get(VV, "A", missing)), # prodloužení
                 "%", # jednotka prodloužení
-                tofloat(get(VV, "E", 0)), # modul pružnosti
+                tofloat(get(VV, "E", missing)), # modul pružnosti
                 "GPa", # jednotka modulu pružnosti
-                tofloat(get(VV, "G", 0)), # modul smyku
+                tofloat(get(VV, "G", missing)), # modul smyku
                 "GPa", # jednotka modulu smyku
-                tofloat(get(VV, "ny", 0)), # Poissonovo číslo
+                tofloat(get(VV, "ny", missing)), # Poissonovo číslo
                 "-", # jednotka Poissonova čísla
-                tofloat(get(VV, "rho", 0)), # hustota
+                tofloat(get(VV, "rho", missing)), # hustota
                 "kg/m^3" # jednotka hustoty
             )
-        elseif get(VV, "druh", "") in ["pryž", "guma", "kaučuk", "NBR", "EPDM", 
-            "SBR", "NR", "CR", "IIR", "FPM", "VMQ"]
+        # --- Pryž ---
+        elseif VVdruh == "pryz"
             return construct(:MaterialPryz,
-                VVdruh,
+                VVdruh, # název tabulky (pryž)
                 VVnormy == "ČSN" ? get(VV, "name_CSN", name)::String : 
                 VVnormy == "EN" ? get(VV, "name_EN", name)::String : 
                 VVnormy == "DIN" ? get(VV, "name_DIN", name)::String : 
@@ -210,21 +203,21 @@ function materialy(name::AbstractString)
                 get(VV, "znacka_EN", "")::String, # název materiálu DIN
                 get(VV, "norma_CSN", "")::String, # norma (nepovinné)
                 get(VV, "druh", "")::String, # typ pryžového materiálu
-                tofloat(get(VV, "tvrdost_ShA", 0)), # tvrdost Shore A
+                tofloat(get(VV, "tvrdost_ShA", missing)), # tvrdost Shore A
                 get(VV, "tvrdost_ShA_unit", "ShA")::String, # jednotka tvrdosti
-                tofloat(get(VV, "E", 0)), # modul pružnosti
+                tofloat(get(VV, "E", missing)), # modul pružnosti
                 get(VV, "E_unit", "GPa")::String, # jednotka modulu pružnosti
-                tofloat(get(VV, "G", 0)), # modul smyku
+                tofloat(get(VV, "G", missing)), # modul smyku
                 get(VV, "G_unit", "GPa")::String, # jednotka modulu smyku
-                tofloat(get(VV, "ny", 0)), # Poissonovo číslo
+                tofloat(get(VV, "ny", missing)), # Poissonovo číslo
                 get(VV, "ny_unit", "-")::String, # jednotka Poissonova čísla
-                tofloat(get(VV, "rho", 0)), # hustota
+                tofloat(get(VV, "rho", missing)), # hustota
                 get(VV, "rho_unit", "kg/m^3")::String # jednotka hustoty
             )
-        elseif get(VV, "druh", "") in ["plast", "polymer", "PE", "PP", "PVC", 
-            "PS", "ABS", "PA", "POM", "PMMA", "PC"]
+        # --- Plast ---
+        elseif VVdruh == "plast"
             return construct(:MaterialPlast,
-                VVdruh,
+                VVdruh, # název tabulky (plast)
                 VVnormy == "ČSN" ? get(VV, "name_CSN", name)::String : 
                 VVnormy == "EN" ? get(VV, "name_EN", name)::String : 
                 VVnormy == "DIN" ? get(VV, "name_DIN", name)::String : 
@@ -238,20 +231,46 @@ function materialy(name::AbstractString)
                 get(VV, "znacka_EN", "")::String, # název materiálu DIN
                 get(VV, "norma_CSN", "")::String, # norma (nepovinné)
                 get(VV, "druh", "")::String, # typ plastového materiálu
-                tofloat(get(VV, "E", 0)), # modul pružnosti
+                tofloat(get(VV, "E", missing)), # modul pružnosti
                 "GPa", # jednotka modulu pružnosti
-                tofloat(get(VV, "G", 0)), # modul smyku
+                tofloat(get(VV, "G", missing)), # modul smyku
                 "GPa", # jednotka modulu smyku
-                tofloat(get(VV, "ny", 0)), # Poissonovo číslo
+                tofloat(get(VV, "ny", missing)), # Poissonovo číslo
                 "-", # jednotka Poissonova čísla
-                tofloat(get(VV, "rho", 0)), # hustota
+                tofloat(get(VV, "rho", missing)), # hustota
+                "kg/m^3" # jednotka hustoty
+            )
+        # --- Dřevo ---
+        elseif VVdruh == "dřevo"
+            return construct(:MaterialDrevo,
+                VVdruh, # název tabulky (dřevo)
+                VVnormy == "ČSN" ? get(VV, "name_CSN", name)::String : 
+                VVnormy == "EN" ? get(VV, "name_EN", name)::String : 
+                VVnormy == "DIN" ? get(VV, "name_DIN", name)::String : 
+                VVnormy == "ISO" ? get(VV, "name_ISO", name)::String : 
+                VVnormy == "Obecné" ? get(VV, "name", name)::String : name::String, # název materiálu
+                get(VV, "name", name)::String, # název materiálu
+                get(VV, "name_ISO", name)::String, # název materiálu
+                get(VV, "name_CSN", name)::String, # název materiálu
+                get(VV, "name_DIN", "")::String, # název materiálu DIN
+                get(VV, "cislo_EN", "")::String, # název materiálu EN
+                get(VV, "znacka_EN", "")::String, # název materiálu DIN
+                get(VV, "norma_CSN", "")::String, # norma (nepovinné)
+                get(VV, "druh", "")::String, # typ dřevěného materiálu
+                tofloat(get(VV, "E", missing)), # modul pružnosti
+                "GPa", # jednotka modulu pružnosti
+                tofloat(get(VV, "G", missing)), # modul smyku
+                "GPa", # jednotka modulu smyku
+                tofloat(get(VV, "ny", missing)), # Poissonovo číslo
+                "-", # jednotka Poissonova čísla
+                tofloat(get(VV, "rho", missing)), # hustota
                 "kg/m^3" # jednotka hustoty
             )
         else
             return nothing
         end
     end
-    SQLite.close(DB)
+    
     # ------------------------------------------------------------
     return nothing
 end

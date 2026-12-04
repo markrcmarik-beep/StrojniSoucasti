@@ -1,4 +1,4 @@
-# ver: 2026-10-15
+# ver: 2026-12-04
 using Test
 using StrojniSoucasti
 
@@ -15,12 +15,13 @@ using StrojniSoucasti
     #@test mat.name == "S235JR+N"
 
     mat = materialy("11 373")
-
+    @test mat isa StrojniSoucasti.MaterialOcel
+    @test mat.tabulka == "ocel"
     @test mat.name == "11373"
     @test mat.standard == "ČSN 41 1373"
     @test mat.Re == 250
     @test mat.Re_unit == "MPa"
-    @test mat.thickness_max == 0
+    @test ismissing(mat.thickness_max)
     @test mat.Rm_min_unit == "MPa"
     @test mat.Rm_max_unit == "MPa"
     @test mat.A == 7
@@ -38,6 +39,7 @@ using StrojniSoucasti
     mat = materialy("42 3001")
 
     @test mat isa StrojniSoucasti.MaterialNezelezneKovy
+    @test mat.tabulka == "nezelezne kovy"
     @test mat.name == "423001"
     @test mat.standard == ""
     @test mat.Rp0_2 == 50
@@ -60,6 +62,7 @@ using StrojniSoucasti
     mat = materialy("42 2420")
 
     @test mat isa StrojniSoucasti.MaterialLitina
+    @test mat.tabulka == "litina"
     @test mat.name == "422420"
     @test mat.standard == "ČSN 42 2420"
     @test mat.druh == "šedá litina"
@@ -85,6 +88,7 @@ using StrojniSoucasti
     mat = materialy("NBR70")
 
     @test mat isa StrojniSoucasti.MaterialPryz
+    @test mat.tabulka == "pryz"
     @test mat.name == "NBR70"
     @test mat.hardness == 70
     @test mat.hardness_unit == "ShA"
