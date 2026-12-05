@@ -78,7 +78,7 @@ zatížení: statický
 zadání:
 F = 6000 N   Zatěžující síla
 k = 5   Uživatelský požadavek bezpečnosti
-S = a*b - 4*S(R) = 400 mm^2   Plocha průřezu
+S = a*b - 4*Sr(R) = 400 mm^2   Plocha průřezu
 sigmaDt = 192.308 MPa   Dovolené napětí v tlaku
 L0 = 90 mm   Délka namáhaného profilu
 Re = 250 MPa   Mez kluzu

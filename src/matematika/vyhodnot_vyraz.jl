@@ -1,4 +1,4 @@
-# ver: 2026-08-17
+# ver: 2026-12-05
 ## Funkce: vyhodnot_vyraz()
 ## Autor: Martin
 #
@@ -11,6 +11,9 @@
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "matematika", "vyhodnot_vyraz.md"), String))
+"""
 function vyhodnot_vyraz(vyraz_str::String, data::AbstractDict)
 
     expr = Meta.parse(vyraz_str)
@@ -23,10 +26,13 @@ function vyhodnot_vyraz(vyraz_str::String, data::AbstractDict)
 
         # Proměnná
         elseif x isa Symbol
-            haskey(data, x) ||
+            if haskey(data, x)
+                return data[x]
+            elseif haskey(data, String(x))
+                return data[String(x)]
+            else
                 throw(ArgumentError("Nedefinovaná proměnná: $x"))
-
-            return data[x]
+            end
 
         # Výraz
         elseif x isa Expr

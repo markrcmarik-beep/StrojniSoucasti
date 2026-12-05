@@ -9,7 +9,9 @@ Přehled změn balíčku `StrojniSoucasti` podle verzí zaznamenaných v histori
 ### Upraveno
 - nápověda pro `dovoleneNapeti, _materialyNactiDB`
 - funkce `dovoleneNapeti` nyní podporuje vstup Re, Rm, Rp0.1, Rp0.2 s jednotkou i bez jednotky (MPa se doplní automaticky)
-- funkce `bezpecnostgammaM` nyní podporuje kombinované zatížení a namáhání. Původní funkce `gammaM` odstraněna.
+    Načítá vzorce pro dovolené napětí z databáze materiálů podle zadaného druhu (tabulky) materiálu a způsobu namáhání z databáze v souboru .toml.
+- funkce `gammaM` přejmenována na `bezpecnostgammaM`.
+- funkce `bezpecnostgammaM` nyní podporuje kombinované zatížení a namáhání.
 
 ## [0.1.25] - 2026-11-06
 

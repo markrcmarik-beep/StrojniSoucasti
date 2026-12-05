@@ -1,5 +1,6 @@
 ## funkce `profily.jl`
-## Funkce Julia v1.12
+## soubor `profily.jl`
+## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
 Funkce řeší textové označení tvaru profilu dle ČSN a vrací strukturu 

@@ -1,41 +1,23 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Vypočet plochy pro různé tvary dle zkratky označeni.
-# ver: 2026-07-11
-## Funkce: profilyvlcnS()
+## ver: 2026-12-05
+# Funkce: profilyvlcnS()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
-# balicek/src/profily/profilyvlcnS.jl
+# StrojniSoucasti/src/profily/profilyvlcnS.jl
+## Použité balíčky
 #
-## Vzor:
-## vystupni_promenne = profilyvlcnS(vstupni_promenne)
-## Vstupní proměnné:
-# tvar1 - slovník (Dict) s informacemi o tvaru, např.:
-#    Dict("info" => "PLO", "a" => 20, "b" => 10)
-#    Dict("info" => "KR", "D" => 30)
-#    Dict("info" => "TRKR", "D" => 30, "d" => 20)
-#    Dict("info" => "4HR", "a" => 20)
-#    Dict("info" => "6HR", "s" => 20)
-#    Dict("info" => "TR4HR", "a" => 20, "b" => 10, "t" => 4)
-# velicina - hledaná veličina: (nepovinné, default :S)
-#    :S - Plocha průřezu [mm²]
-## Výstupní proměnné:
-# vystupni_promenne - Struktura (Dict) s rozměry profilu a
-#   případně i s vypočtenými vlastnostmi. V tomto případě plocha S.
-## Použité balíčky:
-# ---
 ## Použité uživatelské funkce:
 # StrojniSoucasti.hrana()
-## Příklad:
-# tvar = Dict("info" => "PLO", "a" => 20, "b" => 10) # Definice tvaru plošné tyče o rozměrech 20 mm x 10 mm
-# S, vzorec = profilyvlcnS(tvar, :S) # Plocha plošné tyče
-#   vrátí plochu a použitý vzorec
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcnS.md"), String))
+"""
 function profilyvlcnS(tvar1::Dict, velicina::Symbol = :S)
+    if velicina != :S
+        error("Neznámá veličina: $velicina pro tvar: $(tvar1[:info])")
+    end
     info = tvar1[:info] # Získání informace o tvaru
     # Pomocné funkce na čtení parametrů
     getv(k) = haskey(tvar1, k) ? tvar1[k] : missing # Vrati hodnotu nebo missing
@@ -45,18 +27,19 @@ function profilyvlcnS(tvar1::Dict, velicina::Symbol = :S)
         v / oneunit(v)
     end
     getn(k::Symbol) = to_num(getv(k), k)
+    haskey(tvar1, :R) ? R = getn(:R) : R = missing
+    haskey(tvar1, :t) ? t = getn(:t) : t = missing
 
     # -----------------------------------------------------------
     # Plochá tyč nebo obdélník
     if info in Set(["PLO", "OBD"]) # Plochá tyč nebo obdélník
         a, b = getn(:a), getn(:b)
-        if getv(:R) === missing
+        if R === missing
             S, S_str = a*b, "a*b" # Vrátí plochu a vzorec pro plochou tyč bez zaoblení
         else
-            R = getn(:R)
             Sr = StrojniSoucasti.hrana("R$(R)")
             Sr = Sr[:S]
-            S, S_str = a*b-4*Sr, "a*b - 4*S(R)" # Vrátí plochu a vzorec pro plochu s odečtením zaoblení (4 zaoblení pro 4 rohy)
+            S, S_str = a*b-4*Sr, "a*b - 4*Sr(R)" # Vrátí plochu a vzorec pro plochu s odečtením zaoblení (4 zaoblení pro 4 rohy)
         end
         return S, S_str
     # -----------------------------------------------------------
@@ -90,7 +73,7 @@ function profilyvlcnS(tvar1::Dict, velicina::Symbol = :S)
             R = getn(:R)
             Sr = StrojniSoucasti.hrana("R$(R)")
             Sr = Sr[:S]
-            return a^2-4*Sr, "a² - 4*S(R)" # Vrátí plochu a vzorec pro plochu čtyřhranné tyče s odečtením zaoblení (4 zaoblení pro 4 rohy)
+            return a^2-4*Sr, "a² - 4*Sr(R)" # Vrátí plochu a vzorec pro plochu čtyřhranné tyče s odečtením zaoblení (4 zaoblení pro 4 rohy)
         end
     # -----------------------------------------------------------
     # Šestihranná tyč
@@ -101,7 +84,17 @@ function profilyvlcnS(tvar1::Dict, velicina::Symbol = :S)
     # Trubka čtyřhranná
     elseif info == "TR4HR" # Trubka čtyřhranná
         a, b, t = getn(:a), getn(:b), getn(:t)
-        return a*b - (a-2t)*(b-2t), "a*b - (a-2t)*(b-2t)" # Vrátí plochu a vzorec pro plochu čtyřhranné trubky
+        if R === missing
+            return a*b - (a-2t)*(b-2t), "a*b - (a-2t)*(b-2t)" # Vrátí plochu a vzorec pro plochu čtyřhranné trubky bez zaoblení
+        else
+            R > t || error("Parametr R musí být větší než tloušťka stěny t.")
+            r = R - t
+            SR = StrojniSoucasti.hrana("R$(R)")
+            SR = SR[:S]
+            Sr = StrojniSoucasti.hrana("R$(r)")
+            Sr = Sr[:S]
+            return a*b - (a-2t)*(b-2t) - 4*SR + 4*Sr, "a*b - (a-2t)*(b-2t) - 4*Sr(R) + 4*Sr(r)" # Vrátí plochu a vzorec pro plochu čtyřhranné trubky
+        end
     # -----------------------------------------------------------
     # neznámý tvar
     else

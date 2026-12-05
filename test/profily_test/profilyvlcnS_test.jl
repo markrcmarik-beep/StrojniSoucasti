@@ -1,4 +1,4 @@
-# ver: 2026-07-11
+# ver: 2026-12-05
 using Test
 using StrojniSoucasti
 
@@ -97,11 +97,11 @@ using StrojniSoucasti
     @testset "tvary s hranou R" begin
         S, txt = StrojniSoucasti.profilyvlcnS(PLO_02, :S)
         @test S >= 196.5 && S <= 196.6
-        @test txt == "a*b - 4*S(R)"
+        @test txt == "a*b - 4*Sr(R)"
 
         S2, txt2 = StrojniSoucasti.profilyvlcnS(_4HR_02, :S)
         @test S2 < 400
-        @test occursin("4*S(R)", txt2)
+        @test occursin("4*Sr(R)", txt2)
     end
 
     @testset "chybove stavy" begin

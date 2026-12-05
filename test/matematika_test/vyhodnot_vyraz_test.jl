@@ -1,4 +1,4 @@
-# ver: 2026-08-17
+# ver: 2026-12-05
 # Test script for vyhodnot_vyraz.jl
 using StrojniSoucasti, Test
 
@@ -62,6 +62,10 @@ using StrojniSoucasti, Test
         data = Dict()
         @test_throws ArgumentError StrojniSoucasti.vyhodnot_vyraz("begin 1 end", data)
         @test_throws ArgumentError StrojniSoucasti.vyhodnot_vyraz("if true 1 else 0 end", data)
+    end
+    @testset "Unsupported expression types" begin
+        data = Dict("a" => 10)
+        @test StrojniSoucasti.vyhodnot_vyraz("a + 1", data) == 11
     end
 
     # Test complex expressions

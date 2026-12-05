@@ -12,7 +12,6 @@
 ## Použité proměnné vnitřní:
 #
 using Unitful
-
 """
 $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profily.md"), String))
 """

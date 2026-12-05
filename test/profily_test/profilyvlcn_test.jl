@@ -69,7 +69,7 @@ using Unitful
 
         S, txt, info = StrojniSoucasti.profilyvlcn(PLO_02, :S)
         @test ustrip(u"mm^2", S) >= 196.5 && ustrip(u"mm^2", S) <= 196.6
-        @test txt == "a*b - 4*S(R)"
+        @test txt == "a*b - 4*Sr(R)"
         @test info == "plocha průřezu [mm²]"
 
         S2, txt2, info2 = StrojniSoucasti.profilyvlcn(TRKR_01, :S)

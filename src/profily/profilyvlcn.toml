@@ -1,0 +1,32 @@
+schema_version = "1.0.0"
+
+[PLO]
+"S" = ["a * b"]
+[PLO-R]
+"S" = ["a * b - 4 * Sr(R)"]
+
+[OBD]
+"S" = ["a * b"]
+[OBD-R]
+"S" = ["a * b - 4 * Sr(R)"]
+
+[KR]
+"S" = ["pi * D^2 / 4"]
+
+[TRKR]
+"S" = ["pi * (D^2 - d^2) / 4"]
+
+[4HR]
+"S" = ["a^2"]
+[4HR-R]
+"S" = ["a^2 - 4 * Sr(R)"]
+
+[6HR]
+"S" = ["3 * sqrt(3) * s^2 / 2"]
+
+[TR4HR]
+"S" = ["a * b - (a - 2*t) * (b - 2*t)"]
+[TR4HR-R]
+"S" = ["a * b - (a - 2*t) * (b - 2*t) - 4 * Sr(R)"]
+[TR4HR-Rr]
+"S" = ["a * b - (a - 2*t) * (b - 2*t) - 4 * Sr(R) + 4 * Sr(r)"]
