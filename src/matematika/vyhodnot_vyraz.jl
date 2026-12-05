@@ -3,7 +3,7 @@
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
-# StrojniSoucasti/src/vyhodnot_vyraz.jl
+# StrojniSoucasti/src/matematika/vyhodnot_vyraz.jl
 ## Použité balíčky:
 #
 ## Použité uživatelské funkce:

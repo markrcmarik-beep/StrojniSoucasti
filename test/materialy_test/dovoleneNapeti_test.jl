@@ -1,9 +1,28 @@
 # ver: 2026-12-04
 # Testovací skript pro funkci dovoleneNapeti.jl
 
-using StrojniSoucasti, Unitful, Test
+using StrojniSoucasti, Unitful, TOML, Test
 
 @testset "dovoleneNapeti" begin
+    @testset "vzorce z dovoleneNapeti.toml" begin
+        vzorce = TOML.parsefile(joinpath(
+            StrojniSoucasti.cesta_materialy,
+            "dovoleneNapeti.toml",
+        ))["vzorec_ocel"]
+        @test vzorce["tah"] == ["Re / gammaM"]
+        @test vzorce["střih"][1] == "tau_lim / gammaM"
+        vzorce_litina = TOML.parsefile(joinpath(
+            StrojniSoucasti.cesta_materialy,
+            "dovoleneNapeti.toml",
+        ))["vzorec_litina"]
+        @test vzorce_litina["tlak"] == ["Rm_tlak / gammaM"]
+        @test isapprox(
+            dovoleneNapeti("střih", "statický"; Re=250u"MPa"),
+            (250u"MPa" / sqrt(3)) / 1.5;
+            rtol=1e-12,
+        )
+    end
+
     @testset "faktory z bezpecnostgammaM.toml" begin
         @test isapprox(
             dovoleneNapeti("tah", "statický"; Re=260u"MPa"),

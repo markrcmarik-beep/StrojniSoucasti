@@ -1,9 +1,37 @@
 # schema_version = "1.0.0"
 
-# přiřazení názvů tabulek
+# přiřazení názvů tabulek (po zadání proměnné `druh`)
 [zamena_dovnap]
 "ocel" = ["Ocel", "OCEL"]
 "litina" = ["Litina", "LITINA"]
+"nezelezne kovy" = ["Neželezné kovy", "NEŽELEZNÉ KOVY", "NEZELEZNE KOVY"]
 "pryz" = ["pryž", "Pryž", "PRYŽ", "Pryz", "PRYZ"]
 "plast" = ["tvářený za tepla", "tváření za tepla"]
 "drevo" = ["zušlechtěný", "zušlechtění"]
+
+# Vzorce jsou seznamy alternativ v pořadí priority.
+# Vyhodnocení použije první vzorec, u kterého jsou dostupné všechny vstupní veličiny.
+[vzorec_ocel]
+"tah" = ["Re / gammaM"]
+"tlak" = ["Re / gammaM"]
+"střih" = ["tau_lim / gammaM", "(Re / sqrt(3)) / gammaM"]
+"krut" = ["tau_lim / gammaM", "(Re / sqrt(3)) / gammaM"]
+"ohyb" = ["Re / gammaM"]
+"otlačení" = ["Re / gammaM"]
+"tah-střih" = ["Re / gammaM"]
+"tlak-střih" = ["Re / gammaM"]
+"tah-krut" = ["Re / gammaM"]
+"tlak-krut" = ["Re / gammaM"]
+"tah-ohyb" = ["Re / gammaM"]
+"tlak-ohyb" = ["Re / gammaM"]
+"střih-krut" = ["tau_lim / gammaM", "(Re / sqrt(3)) / gammaM"]
+"střih-ohyb" = ["tau_lim / gammaM", "(Re / sqrt(3)) / gammaM"]
+"krut-ohyb" = ["tau_lim / gammaM", "(Re / sqrt(3)) / gammaM"]
+
+[vzorec_litina]
+"tah" = ["Rm_tah / gammaM"]
+"tlak" = ["Rm_tlak / gammaM"]
+"střih" = ["tau_lim / gammaM", "(Rm_tah / sqrt(3)) / gammaM"]
+"krut" = ["tau_lim / gammaM", "(Rm_tah / sqrt(3)) / gammaM"]
+"ohyb" = ["Rm_tah / gammaM"]
+"otlačení" = ["Rm_tah / gammaM"]

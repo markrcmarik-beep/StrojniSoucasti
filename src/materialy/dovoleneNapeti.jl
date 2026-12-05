@@ -8,7 +8,7 @@
 ## Použité balíčky:
 # Unitful
 ## Použité uživatelské funkce:
-# bezpecnostgammaMgammaM
+# StrojniSoucasti.bezpecnostgammaMgammaM(), StrojniSoucasti.vyhodnot_vyraz()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -135,95 +135,105 @@ if Rm === nothing && Rm_min !== nothing
 end
 ####################################################################
 # výpočet
-gammaM_value = StrojniSoucasti.bezpecnostgammaM(Z, N)
+gammaM = StrojniSoucasti.bezpecnostgammaM(Z, N)
+# Načtení vzorců z dovoleneNapeti.toml
+dovnap_vzorce = TOML.parsefile(joinpath(
+    StrojniSoucasti.cesta_materialy,
+    "dovoleneNapeti.toml",
+)) # načtení obsahu souboru dovoleneNapeti.toml do proměnné dovnap_vzorce
 # Výpočet dovoleného napětí
-# --- OCEL ---
-if tabulka in ["ocel"]
-sigma = if N in ["tah", "tlak", "ohyb"]
-    if Re !== nothing
-        Re / gammaM_value # Prostý dělič
-    else
-        error("Chybí hodnota `Re`. Pro ocel nutné zadat.")
-    end
-elseif N in ["střih", "krut"]
-    if tau_lim !== nothing
-        tau_lim / gammaM_value # Střih/krut: přednostně tau_lim
-    elseif Re !== nothing
-        (Re / sqrt(3)) / gammaM_value
-    else
-        error("Chybí hodnota `tau_lim` nebo `Re`. Pro ocel nutné zadat.")
-    end
-elseif N in ["tah-střih", "tlak-střih", "tah-krut", "tlak-krut", 
-        "tah-ohyb", "tlak-ohyb", "krut-ohyb"]
-    if Re !== nothing
-        Re / gammaM_value # Prostý dělič
-    else
-        error("Chybí hodnota `Re`. Pro ocel nutné zadat.")
-    end
-elseif N in ["střih-krut", "střih-ohyb"]
-    if tau_lim !== nothing
-        tau_lim / gammaM_value # Střih/krut: přednostně tau_lim
-    elseif Re !== nothing
-        (Re / sqrt(3)) / gammaM_value
-    else
-        error("Chybí hodnota `tau_lim` nebo `Re`. Pro ocel nutné zadat.")
-    end
-elseif N == "krut-ohyb"
-    if tau_lim !== nothing
-        tau_lim / gammaM_value # Střih/krut: přednostně tau_lim
-    elseif Re !== nothing
-        (Re / sqrt(3)) / gammaM_value
-    else
-        error("Chybí hodnota `tau_lim` nebo `Re`. Pro ocel nutné zadat.")
-    end
-elseif N == "otlačení"
-    if Re !== nothing
-        Re / gammaM_value # Speciální případ pro otlačení (rozdělení bezpečnostního faktoru)
-    else
-        error("Chybí hodnota `Re`. Pro ocel nutné zadat.")
-    end
-else # Pokud by se sem dostal, znamená to, že N není v povolených hodnotách, což by mělo být zachyceno dříve.
-    error("Neznámé: $N pro $tabulka")
-end # konec if
-# --- LITINA ---
-elseif tabulka in ["litina"]
-sigma = if N === "tah"
-    if Rm_tah !== nothing
-        Rm_tah / gammaM_value
-    else
-        error("Chybí hodnota `Rm_tah`. Pro litinu nutné zadat.")
-    end
-elseif N === "tlak"
-    if Rm_tlak !== nothing
-        Rm_tlak / gammaM_value
-    else
-        error("Chybí hodnota `Rm_tlak`. Pro litinu nutné zadat.")
-    end
-elseif N in ["střih", "krut"]
-    if tau_lim !== nothing
-        tau_lim / gammaM_value
-    elseif Rm_tah !== nothing
-        (Rm_tah / sqrt(3)) / gammaM_value
-    else
-        error("Chybí hodnota `tau_lim` nebo `Rm_tah`. Pro litinu nutné zadat.")
-    end
-elseif N in ["ohyb", "otlačení"]
-    if Rm_tah !== nothing
-        Rm_tah / gammaM_value
-    else
-        error("Chybí hodnota `Rm_tah`. Pro litinu nutné zadat.")
-    end
-# --- PRYŽ ---
-elseif tabulka in ["pryz"]
-singma = if N === "tah"
+if tabulka === nothing
+    error("Chybí druh materiálu nebo platný objekt `mat`; nelze zvolit tabulku vzorců.")
 end
-else # Pokud by se sem dostal, znamená to, že N není v povolených hodnotách, což by mělo být zachyceno dříve.
-    error("Neznámé: $N pro $tabulka")
-end # konec if
-# --- OSTATNÍ ---
+
+tabulka_vzorec = replace(tabulka, " " => "_") # nahrazení mezer podtržítkem pro názvy sekcí v dovoleneNapeti.toml
+sekce_nazev = "vzorec_" * tabulka_vzorec # název sekce v dovoleneNapeti.toml, např. "vzorec_ocel", "vzorec_litina", "vzorec_nezelezne_kovy", "vzorec_pryz", "vzorec_plast", "vzorec_drevo"
+vzorec_tabulky = get(dovnap_vzorce, sekce_nazev, nothing) # získání vzorců pro danou tabulku z dovoleneNapeti.toml
+if !(vzorec_tabulky isa AbstractDict) # kontrola, zda je vzorec_tabulky platný slovník
+    error("V dovoleneNapeti.toml chybí sekce [$sekce_nazev] pro materiál '$tabulka'.")
+end
+
+vzorec_hodnota = get(vzorec_tabulky, N, nothing) # získání vzorce pro dané namáhání N z tabulky vzorců
+if vzorec_hodnota === nothing # kontrola, zda je vzorec_hodnota platný
+    error("V dovoleneNapeti.toml chybí vzorec pro N='$N' v sekci [$sekce_nazev].")
+end
+
+formula_candidates = if vzorec_hodnota isa AbstractString # kontrola, zda je vzorec_hodnota řetězec
+    [String(vzorec_hodnota)] # vytvoření vektoru řetězců s jedním prvkem vzorec_hodnota
+elseif vzorec_hodnota isa AbstractVector # kontrola, zda je vzorec_hodnota vektor
+    String[String(v) for v in vzorec_hodnota if v isa AbstractString] # vytvoření vektoru řetězců z hodnot vzorec_hodnota, pokud jsou řetězce
 else
-    error("Neznámý druh materiálu dle tabulky materiálu: $tabulka")
+    String[] # prázdný vektor, pokud vzorec_hodnota není řetězec ani vektor
 end
+if isempty(formula_candidates) # kontrola, zda je formula_candidates prázdný
+    error("Neplatný vzorec pro N='$N' v sekci [$sekce_nazev].")
+end
+
+vstupni_hodnoty = Dict{Symbol,Any}(:gammaM => gammaM) # vytvoření slovníku vstupních hodnot s klíčem :gammaM a hodnotou gammaM
+for (nazev, hodnota) in ( # přiřazení hodnot proměnných do slovníku vstupni_hodnoty
+    (:Re, Re),
+    (:Rm, Rm),
+    (:Re_min, Re_min),
+    (:Rm_min, Rm_min),
+    (:Rm_tah, Rm_tah),
+    (:Rm_tlak, Rm_tlak),
+    (:tau_lim, tau_lim),
+    (:Re0_1, Re0_1),
+    (:Re0_2, Re0_2),
+)
+    if hodnota !== nothing # kontrola, zda je hodnota proměnné nenulová
+        vstupni_hodnoty[nazev] = hodnota # přiřazení hodnoty do slovníku vstupni_hodnoty
+    end
+end
+
+required_symbols = function (vyraz::String) # funkce pro získání seznamu symbolů (proměnných) použitých ve výrazu
+    expr = Meta.parse(vyraz) # převede řetězec vyraz na výraz (Expr) v Julia
+    symbols = Symbol[] # vytvoření prázdného vektoru symbolů
+
+    collect_symbols = function (node) # rekurzivní funkce pro procházení uzlů výrazu a sběr symbolů
+        if node isa Symbol # kontrola, zda je uzel symbol (proměnná)
+            push!(symbols, node)
+        elseif node isa Expr # kontrola, zda je uzel výraz (Expr)
+            if node.head == :call # kontrola, zda je uzel volání funkce
+                for argument in node.args[2:end] # procházení argumentů volání funkce (vyjma prvního, který je název funkce)
+                    collect_symbols(argument) # rekurzivní volání funkce collect_symbols pro každý argument
+                end
+            else
+                for argument in node.args  # procházení argumentů výrazu (např. binární operace)
+                    collect_symbols(argument) # rekurzivní volání funkce collect_symbols pro každý argument
+                end
+            end
+        end
+    end
+
+    collect_symbols(expr) # rekurzivní volání funkce collect_symbols pro kořenový uzel výrazu
+    unique(symbols) # vrácení unikátních symbolů (proměnných) použitých ve výrazu
+end
+
+formula = nothing # inicializace proměnné formula na nothing (žádný vzorec zatím nebyl nalezen)
+all_missing = Symbol[] # inicializace prázdného vektoru all_missing pro uchování chybějících proměnných
+for candidate in formula_candidates # iterace přes kandidátní vzorce
+    missing = filter(
+        nazev -> !haskey(vstupni_hodnoty, nazev), # filtruje proměnné, které nejsou klíči ve slovníku vstupni_hodnoty
+        required_symbols(candidate),
+    )
+    if isempty(missing) # kontrola, zda nejsou žádné chybějící proměnné
+        formula = candidate # přiřazení vzorce, pokud nejsou žádné chybějící proměnné
+        break
+    end
+    append!(all_missing, missing) # přidání chybějících proměnných do seznamu all_missing
+end
+
+if formula === nothing # kontrola, zda byl nalezen platný vzorec
+    missing_names = unique(all_missing) # získání unikátních chybějících proměnných
+    if !isempty(missing_names) # kontrola, zda existují chybějící proměnné
+        error("Chybí vstupní hodnota pro vzorec: " *
+            join(string.(missing_names), ", "))
+    end
+    error("Pro N='$N' nelze zvolit platný vzorec v sekci [$sekce_nazev].")
+end
+
+sigma = StrojniSoucasti.vyhodnot_vyraz(formula, vstupni_hodnoty) # vyhodnocení vzorce pomocí funkce vyhodnot_vyraz() s předaným vzorcem a slovníkem vstupních hodnot
 
 sigma!==nothing ? sigma=sigma*u"MPa" : nothing # Vrácení výsledku
 
