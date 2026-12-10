@@ -1,4 +1,4 @@
-# ver: 2026-07-14
+# ver: 2026-12-10
 ## Funkce: profilyvlcn()
 using Test
 using StrojniSoucasti
@@ -216,6 +216,23 @@ using Unitful
         Wo, txt = StrojniSoucasti.profilyvlcn(PLO_01, :Wo)
         @test Wo == 20u"mm" * (10u"mm")^2 / 6
         @test txt == "a*b²/6"
+    end
+    @testset "stred – těžiště, střed součásti a číselný bod" begin
+        Ix_t, _ = StrojniSoucasti.profilyvlcn(PLO_01, :Ix, stred="t")
+        Ix_S, _ = StrojniSoucasti.profilyvlcn(PLO_01, :Ix, stred="S")
+        Ix_0, _ = StrojniSoucasti.profilyvlcn(PLO_01, :Ix, stred=(0, 0))
+        @test Ix_t == 20u"mm" * (10u"mm")^3 / 12
+        @test Ix_S == Ix_t
+        @test Ix_0 == 20u"mm" * (10u"mm")^3 / 3
+
+        Sx_t, _ = StrojniSoucasti.profilyvlcn(PLO_01, :Sx, stred="t")
+        Sx_0, _ = StrojniSoucasti.profilyvlcn(PLO_01, :Sx, stred=(0, 0))
+        @test Sx_t == 0u"mm^3"
+        @test Sx_0 == 1000u"mm^3"
+
+        T, _, _ = StrojniSoucasti.profilyvlcn(PLO_01, :T)
+        @test T == (10u"mm", 5u"mm")
+        @test_throws ArgumentError StrojniSoucasti.profilyvlcn(PLO_01, :S, stred="neplatny")
     end
     # ------------------------------------------------------------
     # Chybové stavy

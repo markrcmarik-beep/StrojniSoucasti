@@ -1,4 +1,4 @@
-## ver: 2026-08-04
+## ver: 2026-12-10
 # Funkce: profily()
 ## Autor: Martin
 #
@@ -25,19 +25,20 @@ function profily(inputStr::AbstractString, args::AbstractString... ; natoceni::N
     # (nejdříve dlouhý poté kratší prefix) např. "IPE" před "I", aby se předešlo chybám při hledání
     prefixes = ("OBD", "PLO", "4HR", "6HR",
         "KR", "TRKR", 
-        "TR4HR", "IPE", "I") # seznam podporovaných prefixů pro rozlišení typu profilu (nejdříve dlouhý poté kratší prefix) např. "IPE" před "I", aby se předešlo chybám při hledání
+        "TR4HR", "I", "IPE") # seznam podporovaných prefixů pro rozlišení typu profilu v libovolném pořadí
     vlastnosti = [
         "S", "Ix", "Iy", "Ixy", "Imin", "Imax", "I", "ex", "ey", "eo", 
         "Wx", "Wy", "Wo", "Jp", "Jt", "J", "rmax", "Wp", "Wt", "Wk", 
-        "ix", "iy", "i", "Sx", "sx", "T"] # seznam podporovaných vlastností
+        "ix", "iy", "i", "Sx", "Sy", "sx", "T"] # seznam podporovaných vlastností
     prefixes_norm = ("ČSN", "ISO", "DIN", "EN", "PN", "GOST", "BS", "ASTM", "JIS") # seznam podporovaných norem pro rozlišení typu profilu (např. "ČSN", "ISO", "DIN")
     norma = nothing # proměnná pro uložení extrahované normy (např. "ČSN425550")
     zkratka = nothing # proměnná pro uložení zkratky normy (např. "ČSN")
     norma_extracted = nothing
     zkratka_extracted = nothing
     dims = nothing # resetujeme dims, protože výsledkem má být Dict s rozměry
-    if any(p -> startswith(inputStr, p), prefixes) # vstup začíná jedním z požadovaných prefixů
-        profile = first(filter(p -> startswith(inputStr, p), prefixes)) # najde první shodu s prefixem
+    prefixes01 = Tuple(sort(collect(prefixes), by=length, rev=true)) # srovná textové hodnoty podle délky (od dlouhé po krátké)
+    if any(p -> startswith(inputStr, p * " "), prefixes01) # vstup začíná jedním z požadovaných prefixů
+        profile = first(filter(p -> startswith(inputStr, p), prefixes01)) # najde první shodu s prefixem
         dimPart = replace(inputStr, profile => "") |> strip # odstraní prefix a zbaví se mezer 
         dims = Dict{Symbol,Any}() # vytvoříme Dict pro uložení rozměrů
         # Extrakce normy z dimPart
@@ -74,7 +75,8 @@ function profily(inputStr::AbstractString, args::AbstractString... ; natoceni::N
         end
         dims[:info] = profile # uložíme typ profilu do dims (např. "I", "IPE", "TR4HR", "PLO", "OBD", "KR", "TRKR", "4HR", "6HR")
     else
-        error("Neplatný typ profilu. Očekává se jedna z hodnot: $prefixes.")
+        #error("Neplatný typ profilu. Očekává se jedna z hodnot: $prefixes.")
+        return nothing
     end
     if isa(natoceni, Number) || (isa(natoceni, Unitful.AbstractQuantity) && unit(natoceni) in [u"°", u"rad"]) # pokud je natoceni číslo nebo jednotka úhlu (° nebo rad)
         dims[:natoceni] = dopln_jednotku(natoceni, u"rad") # uložíme natočení do dims (převedeme na radiany, pokud je zadáno ve stupních)
@@ -268,7 +270,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # S - plocha průřezu
-        if "S" in args # pokud je požadováno vypočítat plochu průřezu
+        if "S" in args
             if hasproperty(prof01, :S) && prof01.S !== nothing
                 S = prof01.S * u"mm^2" # plocha průřezu [mm^2]
             else
@@ -283,19 +285,19 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # Ix - moment setrvačnosti kolem osy x
-        if "Ix" in args # pokud je požadováno vypočítat moment setrvačnosti Ix
+        if "Ix" in args
             hasproperty(prof01, :Ix) && prof01.Ix !== nothing ? (Ix = prof01.Ix * u"mm^4") : (Ix = nothing) # moment setrvačnosti Ix [mm^4]
             dims[:Ix] = Ix
         end
         # -----------------------------------------------------------
         # Iy - moment setrvačnosti kolem osy y
-        if "Iy" in args # pokud je požadováno vypočítat moment setrvačnosti Iy
+        if "Iy" in args
             hasproperty(prof01, :Iy) && prof01.Iy !== nothing ? (Iy = prof01.Iy * u"mm^4") : (Iy = nothing) # moment setrvačnosti Iy [mm^4]
             dims[:Iy] = Iy
         end
         # -----------------------------------------------------------
         # Ixy - vzájemný moment setrvačnosti (dle natoceni)
-        if "Ixy" in args # pokud je požadováno vypočítat vzájemný moment setrvačnosti Ixy
+        if "Ixy" in args
             if natoceni == 0 || natoceni == 180*pi/180 || natoceni == 90*pi/180 || natoceni == 270*pi/180
                 hasproperty(prof01, :Ixy) && prof01.Ixy !== nothing ? (Ixy = prof01.Ixy * u"mm^4") : (Ixy = nothing) # vzájemný moment setrvačnosti Ixy [mm^4]
             else
@@ -317,7 +319,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # Imin - minimální moment setrvačnosti
-        if "Imin" in args # pokud je požadováno vypočítat minimální moment setrvačnosti
+        if "Imin" in args
             if hasproperty(prof01, :Imin) && prof01.Imin !== nothing
                 Imin = prof01.Imin * u"mm^4" # minimální moment setrvačnosti [mm^4]
             else
@@ -338,7 +340,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # Imax - maximální moment setrvačnosti
-        if "Imax" in args # pokud je požadováno vypočítat maximální moment setrvačnosti
+        if "Imax" in args
             if hasproperty(prof01, :Imax) && prof01.Imax !== nothing
                 Imax = prof01.Imax * u"mm^4" # maximální moment setrvačnosti [mm^4]
             else
@@ -359,7 +361,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # I - moment setrvačnosti (dle natoceni)
-        if "I" in args # pokud je požadováno vypočítat moment setrvačnosti dle natočení
+        if "I" in args
             if natoceni == 0 || natoceni == 180*pi/180
                 Ix = profily(inputStr, "Ix")[:Ix] # moment setrvačnosti Ix
                 I = Ix
@@ -384,7 +386,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # ex - vzdálenost nejvzdálenějšího vlákna od neutrální osy x
-        if "ex" in args # pokud je požadováno vypočítat vzdálenost těžiště od osy x
+        if "ex" in args
             if hasproperty(prof01, :ex) && prof01.ex !== nothing
                 ex = prof01.ex * u"mm" # vzdálenost těžiště od osy x [mm]
             else
@@ -394,7 +396,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # ey - vzdálenost nejvzdálenějšího vlákna od neutrální osy y
-        if "ey" in args # pokud je požadováno vypočítat vzdálenost těžiště od osy y
+        if "ey" in args
             if hasproperty(prof01, :ey) && prof01.ey !== nothing
                 ey = prof01.ey * u"mm" # vzdálenost těžiště od osy y [mm]
             else
@@ -404,7 +406,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # eo - vzdálenost nejvzdálenějšího vlákna od neutrální osy (dle natoceni)
-        if "eo" in args # pokud je požadováno vypočítat vzdálenost těžiště od osy x (dle natoceni)
+        if "eo" in args
             if natoceni == 0 || natoceni == 180*pi/180
                 ex = profily(inputStr, "ex")[:ex] # vzdálenost těžiště od osy x
                 eo = ex
@@ -418,7 +420,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # Wx - průřezový modul pro ohyb pro osu x
-        if "Wx" in args # pokud je požadováno vypočítat průřezový modul pro ohyb pro osu x
+        if "Wx" in args
             if hasproperty(prof01, :Wx) && prof01.Wx !== nothing
                 Wx = prof01.Wx * u"mm^3" # průřezový modul pro ohyb pro osu x [mm^3]
             else
@@ -434,7 +436,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
         end
         # -----------------------------------------------------------
         # Wy - průřezový modul pro ohyb pro osu y
-        if "Wy" in args # pokud je požadováno vypočítat průřezový modul pro ohyb pro osu y
+        if "Wy" in args
             if hasproperty(prof01, :Wy) && prof01.Wy !== nothing
                 Wy = prof01.Wy * u"mm^3" # průřezový modul pro ohyb pro osu y [mm^3]
             else
@@ -448,7 +450,9 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:Wy] = Wy
         end
-        if "Wo" in args # pokud je požadováno vypočítat průřezový modul pro ohyb
+        # -----------------------------------------------------------
+        # Wo - průřezový modul pro ohyb pro osu dle natočení
+        if "Wo" in args
             if natoceni == 0 || natoceni == 180*pi/180
                 Wx = profily(inputStr, "Wx")[:Wx] # průřezový modul pro ohyb pro osu x
                 Wo = Wx
@@ -466,7 +470,9 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:Wo] = Wo
         end
-        if "Jp" in args # pokud je požadováno vypočítat polární moment setrvačnosti
+        # -----------------------------------------------------------
+        # Jp - polární moment setrvačnosti
+        if "Jp" in args
             if hasproperty(prof01, :Jp) && prof01.Jp !== nothing
                 dims[:Jp] = prof01.Jp * u"mm^4" # polární moment setrvačnosti [mm^4]
             else
@@ -479,6 +485,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
                 end
             end
         end
+
         if "Jt" in args # pokud je požadováno vypočítat torsní moment setrvačnosti
             if hasproperty(prof01, :Jt) && prof01.Jt !== nothing
                 dims[:Jt] = prof01.Jt * u"mm^4" # torsní moment setrvačnosti [mm^4]
@@ -486,6 +493,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
                 dims[:Jt] = nothing
             end
         end
+
         if "J" in args # pokud je požadováno vypočítat torsní moment setrvačnosti
             if hasproperty(prof01, :J) && prof01.J !== nothing
                 dims[:J] = prof01.J * u"mm^4" # torsní moment setrvačnosti [mm^4]
@@ -493,6 +501,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
                 dims[:J] = nothing
             end
         end
+
         if "rmax" in args # pokud je požadováno vypočítat vzdálenost nejvzdálenějšího vlákna od osy otáčení (maximální poloměr)
             if hasproperty(prof01, :rmax) && prof01.rmax !== nothing
                 dims[:rmax] = prof01.rmax * u"mm"
@@ -500,6 +509,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
                 dims[:rmax] = nothing
             end
         end
+
         if "Wp" in args # pokud je požadováno vypočítat průřezový modul pro krut
             if hasproperty(prof01, :Wp) && prof01.Wp !== nothing
                 dims[:Wp] = prof01.Wp * u"mm^3"
@@ -513,6 +523,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
                 end
             end
         end
+
         if "Wt" in args # pokud je požadováno vypočítat průřezový modul pro krut (torsní modul)
             if hasproperty(prof01, :Wt) && prof01.Wt !== nothing
                 Wt = prof01.Wt * u"mm^3"
@@ -532,6 +543,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:Wt] = Wt
         end
+
         if "Wk" in args # pokud je požadováno vypočítat kroutící průřezový modul
             if hasproperty(prof01, :Wk) && prof01.Wk !== nothing
                 Wk = prof01.Wk * u"mm^3"
@@ -541,7 +553,8 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:Wk] = Wk
         end
-        if "ix" in args
+
+        if "ix" in args # pokud je požadováno vypočítat poloměr setrvačnosti (dle natoceni)
             if hasproperty(prof01, :ix) && prof01.ix !== nothing
                 ix = prof01.ix * u"mm"
             else
@@ -551,7 +564,8 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:ix] = ix
         end
-        if "iy" in args
+
+        if "iy" in args # pokud je požadováno vypočítat poloměr setrvačnosti (dle natoceni)
             if hasproperty(prof01, :iy) && prof01.iy !== nothing
                 iy = prof01.iy * u"mm"
             else
@@ -561,7 +575,8 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:iy] = iy
         end
-        if "i" in args
+
+        if "i" in args # pokud je požadováno vypočítat poloměr setrvačnosti (dle natoceni)
             if natoceni == 0 || natoceni == 180*pi/180
                 i = profily(inputStr, "ix")[:ix]
             elseif natoceni == 90*pi/180 || natoceni == 270*pi/180
@@ -571,7 +586,8 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:i] = i
         end
-        if "Sx" in args
+
+        if "Sx" in args # pokud je požadováno vypočítat statický moment Sx
             if hasproperty(prof01, :Sx) && prof01.Sx !== nothing
                 Sx = prof01.Sx * u"mm^3"
             else
@@ -579,7 +595,8 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:Sx] = Sx
         end
-        if "Sy" in args
+
+        if "Sy" in args # pokud je požadováno vypočítat statický moment Sy
             if hasproperty(prof01, :Sy) && prof01.Sy !== nothing
                 Sy = prof01.Sy * u"mm^3"
             else
@@ -587,7 +604,8 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:Sy] = Sy
         end
-        if "sx" in args
+
+        if "sx" in args # pokud je požadováno vypočítat statický moment sx
             if hasproperty(prof01, :sx) && prof01.sx !== nothing
                 sx = prof01.sx * u"mm"
             else
@@ -595,7 +613,8 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             end
             dims[:sx] = sx
         end
-        if "T" in args # těžiště
+        
+        if "T" in args # pokud je požadováno vypočítat těžiště
             if natoceni == 0 || natoceni == 180*pi/180
                 if hasproperty(prof01, :T) && prof01.T !== nothing
                     T = prof01.T * u"mm"

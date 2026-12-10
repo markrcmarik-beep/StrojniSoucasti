@@ -2,31 +2,46 @@ schema_version = "1.0.0"
 
 [PLO]
 "S" = ["a * b"]
+"S_text" = "a*b"
 [PLO-R]
-"S" = ["a * b - 4 * Sr(R)"]
+"S" = ["a * b - 4 * Sr_R"]
+"S_text" = "a*b - 4*Sr(R)"
 
 [OBD]
 "S" = ["a * b"]
+"S_text" = "a*b"
 [OBD-R]
-"S" = ["a * b - 4 * Sr(R)"]
+"S" = ["a * b - 4 * Sr_R"]
+"S_text" = "a*b - 4*Sr(R)"
 
 [KR]
 "S" = ["pi * D^2 / 4"]
+"S_text" = "π*(D/2)²"
+[KR-d]
+"S" = ["pi * (D^2 - d^2) / 4"]
+"S_text" = "π*(D² - d²)/4"
 
 [TRKR]
 "S" = ["pi * (D^2 - d^2) / 4"]
+"S_text" = "π*(D² - d²)/4"
 
 [4HR]
 "S" = ["a^2"]
+"S_text" = "a²"
 [4HR-R]
-"S" = ["a^2 - 4 * Sr(R)"]
+"S" = ["a^2 - 4 * Sr_R"]
+"S_text" = "a² - 4*Sr(R)"
 
 [6HR]
-"S" = ["3 * sqrt(3) * s^2 / 2"]
+"S" = ["sqrt(3) * s^2 / 2"]
+"S_text" = "sqrt(3)/2*s^2"
 
 [TR4HR]
 "S" = ["a * b - (a - 2*t) * (b - 2*t)"]
+"S_text" = "a*b - (a-2t)*(b-2t)"
 [TR4HR-R]
-"S" = ["a * b - (a - 2*t) * (b - 2*t) - 4 * Sr(R)"]
+"S" = ["a * b - (a - 2*t) * (b - 2*t) - 4 * Sr_R + 4 * Sr_r"]
+"S_text" = "a*b - (a-2t)*(b-2t) - 4*Sr(R) + 4*Sr(r)"
 [TR4HR-Rr]
-"S" = ["a * b - (a - 2*t) * (b - 2*t) - 4 * Sr(R) + 4 * Sr(r)"]
+"S" = ["a * b - (a - 2*t) * (b - 2*t) - 4 * Sr_R + 4 * Sr_r"]
+"S_text" = "a*b - (a-2t)*(b-2t) - 4*Sr(R) + 4*Sr(r)"

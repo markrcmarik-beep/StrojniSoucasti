@@ -60,6 +60,13 @@ using StrojniSoucasti
         :b => 10,
         :t => 4
     )
+    TR4HR_R = Dict(
+        :info => "TR4HR",
+        :a => 20,
+        :b => 10,
+        :t => 2,
+        :R => 3
+    )
 
     @testset "zakladni tvary" begin
         S1, txt1 = StrojniSoucasti.profilyvlcnS(PLO_01)
@@ -92,6 +99,12 @@ using StrojniSoucasti
         S6, txt6 = StrojniSoucasti.profilyvlcnS(TR4HR_01, :S)
         @test isapprox(S6, 176, atol=1e-3)
         @test txt6 == "a*b - (a-2t)*(b-2t)"
+
+        S7, txt7 = StrojniSoucasti.profilyvlcnS(TR4HR_R)
+        expected_S7 = 20*10 - (20 - 2*2)*(10 - 2*2) -
+            4*StrojniSoucasti.hrana("R3")[:S] + 4*StrojniSoucasti.hrana("R1")[:S]
+        @test isapprox(S7, expected_S7, atol=1e-3)
+        @test txt7 == "a*b - (a-2t)*(b-2t) - 4*Sr(R) + 4*Sr(r)"
     end
 
     @testset "tvary s hranou R" begin
@@ -106,6 +119,12 @@ using StrojniSoucasti
 
     @testset "chybove stavy" begin
         @test_throws ErrorException StrojniSoucasti.profilyvlcnS(Dict(:info => "XYZ"), :S)
+        @test_throws ErrorException StrojniSoucasti.profilyvlcnS(Dict(
+            :info => "PLO", :a => 20, :b => 10, :R => missing
+        ))
+        @test_throws ErrorException StrojniSoucasti.profilyvlcnS(Dict(
+            :info => "TR4HR", :a => 20, :b => 10, :t => 2, :R => 2
+        ))
     end
 end
 

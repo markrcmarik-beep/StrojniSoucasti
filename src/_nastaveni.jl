@@ -1,4 +1,4 @@
-# ver: 2026-09-22
+# ver: 2026-12-06
 
 if isdir(joinpath(homedir(), "StrojniSoucasti"))
     const cesta_balicek = joinpath(homedir(), "StrojniSoucasti") # cesta k souboru s nastavením
@@ -19,7 +19,7 @@ if isdir(joinpath(homedir(), "StrojniSoucasti"))
     end
     const cesta_namahani = joinpath(cesta_balicek, "namahani") # cesta k souborům s namahani
     const cesta_profily = joinpath(cesta_balicek, "profily") # cesta k souborům s profily
-    for soubor in ["profil_I_CSN425550.toml", "profil_IPE_CSN425553.toml", "profil_TR4HR_CSN425720.toml"]
+    for soubor in ["profil_I_CSN425550.toml", "profil_IPE_CSN425553.toml", "profil_TR4HR_CSN425720.toml", "profilyvlcn.toml"]
         if !isfile(joinpath(cesta_profily, soubor))
             cp(joinpath(@__DIR__, "profily", soubor), joinpath(cesta_profily, soubor))
         end

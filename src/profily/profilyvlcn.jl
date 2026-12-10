@@ -1,68 +1,105 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Vyřeší mechanické veličiny pro různé tvary dle zkratky označení.
-# ver: 2026-07-14
+## ver: 2026-12-07
 ## Funkce: profilyvlcn()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/profilyvlcn.jl
-#
-## Vzor:
-## (rozmer, text) = profilyvlcn(tvar::Dict, velicina::Symbol; natoceni=0)
-## Vstupní proměnné:
-# tvar – slovník (Dict) s informacemi o tvaru, např.:
-#    Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm")
-#    Dict("info" => "KR", "D" => 30u"mm")
-#    Dict("info" => "TRKR", "D" => 30u"mm", "d" => 20u"mm")
-#    Dict("info" => "4HR", "a" => 20u"mm")
-#    Dict("info" => "6HR", "s" => 20u"mm")
-#    Dict("info" => "TR4HR", "a" => 20u"mm", "b" => 10u"mm", "t" => 4u"mm")
-# velicina – hledaná veličina: 
-#       S - Plocha průřezu [mm²]
-#       J - Polární (torzní) moment setrvačnosti pro krut [mm^4] - zatím není implementováno
-#       Jp - Polární moment [mm⁴]
-#       Jt - Torzní moment [mm³] (pro kruhové průřezy) - zatím není implementováno
-#       Wk - Průřezový modul v krutu [mm³]
-#       Wt - Torzní průřezový modul [mm³] (pro kruhové průřezy) - zatím není implementováno
-#       Ix - Kvadratický moment [mm⁴]
-#       Iy - Kvadratický moment [mm⁴] - zatím není implementováno
-#       Imin - Kvadratický moment minimální [mm⁴]
-#       Imax - Kvadratický moment maximální [mm⁴] - zatím není implementováno
-#       Ixy - Kvadratický moment součinitele [mm⁴] - zatím není implementováno
-#       Wo - Průřezový modul v ohybu [mm³]
-#       Wx - Průřezový modul v ohybu pro osu x [mm³] - zatím není implementováno
-#       Wy - Průřezový modul v ohybu pro osu y [mm³] - zatím není implementováno
-# natoceni – úhel natočení [rad], volitelný (parametr pro Ix a Wo) (výchozí hodnota 0) [rad]
-## Výstupní proměnné:
-# rozmer – hodnota veličiny s jednotkami (Unitful) nebo bez jednotek (číslo), pokud není k dispozici
-# text – vzorec použitý pro výpočet (string) nebo prázdný string, pokud není k dispozici
 ## Použité balíčky
 # Unitful
 ## Použité uživatelské funkce:
 # StrojniSoucasti.profilyvlcnS(), StrojniSoucasti.profilyvlcnIp(), 
 # StrojniSoucasti.profilyvlcnWk(), StrojniSoucasti.profilyvlcnIx(), 
 # StrojniSoucasti.profilyvlcnIminImax(), StrojniSoucasti.profilyvlcnWo()
-## Příklad:
-# tvar = Dict("info" => "KR", "D" => 30u"mm") # Definice tvaru kruhové tyče o průměru 30 mm
-# S, vzorec = profilyvlcn(tvar, :S) # Plocha kruhové tyče
-#   vrátí plochu a použitý vzorec
-#   => S = 706.8583470577034 mm², vzorec = "π*(D/2)²"
-#
 ###############################################################
 ## Použité proměnné vnitřní:
 # S_hod, S_str, Ip_hod, Ip_str, Wk_hod, Wk_str, Ix_hod, Ix_str, 
 # Iy_hod, Iy_str, Ixy_hod, Ixy_str, Imin_hod, Imin_str, Imax_hod, 
 # Imax_str, Wo_hod, Wo_str, natoceni, k, getv, info
 using Unitful
-
-function profilyvlcn(tvar1::Dict, velicina::Symbol; natoceni=0)
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcn.md"), String))
+"""
+function profilyvlcn(tvar1::Dict, velicina::Symbol; 
+    natoceni::Number=0,
+    stred::Union{Tuple,AbstractString,AbstractVector,Symbol}="t",
+)
     #info = tvar1[:info] # Získání informace o tvaru
     # Pomocné funkce na čtení parametrů
     getv(k) = haskey(tvar1, k) ? tvar1[k] : missing # Vrátí hodnotu nebo missing
     dopln_jednotku(hod, cil_jednotka) =
         (!(hod isa Unitful.AbstractQuantity) || unit(hod) == Unitful.NoUnits) ? hod * cil_jednotka : hod
+    cislo_mm(v) =
+        v isa Unitful.AbstractQuantity ? ustrip(uconvert(u"mm", v)) : Float64(v)
+
+    function teziste()
+        if haskey(tvar1, :T) && tvar1[:T] !== nothing
+            T = tvar1[:T]
+            if T isa AbstractVector && length(T) == 2
+                return cislo_mm(T[1]), cislo_mm(T[2])
+            elseif T isa Tuple && length(T) == 2
+                return cislo_mm(T[1]), cislo_mm(T[2])
+            end
+        end
+
+        info = getv(:info)
+        info = info === missing ? "" : String(info)
+        if info in ("PLO", "OBD", "4HR")
+            a = cislo_mm(getv(:a))
+            b = haskey(tvar1, :b) ? cislo_mm(getv(:b)) : a
+            return a / 2, b / 2
+        elseif info == "6HR"
+            s = cislo_mm(getv(:s))
+            return 0.0, 0.0
+        elseif info in ("KR", "TRKR")
+            return 0.0, 0.0
+        elseif info == "TR4HR"
+            a = cislo_mm(getv(:a))
+            b = cislo_mm(getv(:b))
+            return a / 2, b / 2
+        elseif info in ("I", "IPE")
+            b = haskey(tvar1, :b) ? cislo_mm(getv(:b)) : 0.0
+            h = haskey(tvar1, :h) ? cislo_mm(getv(:h)) : 0.0
+            return b / 2, h / 2
+        end
+        return 0.0, 0.0
+    end
+
+    function stred_souradnice()
+        if stred isa Tuple || stred isa AbstractVector
+            length(stred) == 2 || throw(ArgumentError("Střed musí být bod o dvou souřadnicích (x, y)."))
+            return cislo_mm(stred[1]), cislo_mm(stred[2])
+        elseif stred isa Symbol
+            stred_text = String(stred)
+        else
+            stred_text = String(stred)
+        end
+
+        if lowercase(stred_text) == "t"
+            return teziste()
+        elseif stred_text == "S"
+            info = getv(:info)
+            info = info === missing ? "" : String(info)
+            if info in ("PLO", "OBD", "4HR")
+                a = cislo_mm(getv(:a))
+                b = haskey(tvar1, :b) ? cislo_mm(getv(:b)) : a
+                return a / 2, b / 2
+            elseif info in ("KR", "TRKR")
+                return 0.0, 0.0
+            elseif info == "TR4HR"
+                return cislo_mm(getv(:a)) / 2, cislo_mm(getv(:b)) / 2
+            elseif info in ("I", "IPE")
+                b = haskey(tvar1, :b) ? cislo_mm(getv(:b)) : 0.0
+                h = haskey(tvar1, :h) ? cislo_mm(getv(:h)) : 0.0
+                return b / 2, h / 2
+            elseif info == "6HR"
+                return 0.0, 0.0
+            end
+            return teziste()
+        end
+        throw(ArgumentError("Neplatná hodnota střed: \"$stred_text\". Povolený je bod (x, y), \"t\" nebo \"S\"."))
+    end
+
+    stred_souradnice()
     natoceni = mod(natoceni, 2*pi) # Normalizace úhlu do intervalu <0, 2*pi)
     # -----------------------------------------------------------
     # S - Plocha [mm²]
@@ -140,6 +177,12 @@ function profilyvlcn(tvar1::Dict, velicina::Symbol; natoceni=0)
     elseif velicina == :Ix  # Kvadratický moment [mm⁴]
         Ix_hod, Ix_str = StrojniSoucasti.profilyvlcnI(tvar1, :Ix)
         Ix_hod = dopln_jednotku(Ix_hod, u"mm^4")
+        S_hod, _ = haskey(tvar1, :S) ? (getv(:S), nothing) : StrojniSoucasti.profilyvlcnS(tvar1)
+        S_hod = dopln_jednotku(S_hod, u"mm^2")
+        Tx, Ty = teziste()
+        _, y0 = stred_souradnice()
+        Ix_hod = ustrip(uconvert(u"mm^4", Ix_hod)) * u"mm^4" +
+            ustrip(uconvert(u"mm^2", S_hod)) * (Ty - y0)^2 * u"mm^4"
         Ix_info = "kvadratický moment průřezu pro osu x [mm⁴]"
         return Ix_hod, Ix_str, Ix_info # Vrátí hodnotu, vzorec a informaci pro kvadratický moment Ix
     # ------------------------------------------------------------
@@ -148,6 +191,12 @@ function profilyvlcn(tvar1::Dict, velicina::Symbol; natoceni=0)
     elseif velicina == :Iy  # Kvadratický moment [mm⁴]
         Iy_hod, Iy_str = StrojniSoucasti.profilyvlcnI(tvar1, :Iy)
         Iy_hod = dopln_jednotku(Iy_hod, u"mm^4")
+        S_hod, _ = haskey(tvar1, :S) ? (getv(:S), nothing) : StrojniSoucasti.profilyvlcnS(tvar1)
+        S_hod = dopln_jednotku(S_hod, u"mm^2")
+        Tx, Ty = teziste()
+        x0, _ = stred_souradnice()
+        Iy_hod = ustrip(uconvert(u"mm^4", Iy_hod)) * u"mm^4" +
+            ustrip(uconvert(u"mm^2", S_hod)) * (Tx - x0)^2 * u"mm^4"
         Iy_info = "kvadratický moment průřezu pro osu y [mm⁴]"
         return Iy_hod, Iy_str, Iy_info # Vrátí hodnotu, vzorec a informaci pro kvadratický moment Iy
     # ------------------------------------------------------------
@@ -164,6 +213,12 @@ function profilyvlcn(tvar1::Dict, velicina::Symbol; natoceni=0)
     elseif velicina == :Ixy  # Kvadratický moment [mm⁴]
         Ixy_hod, Ixy_str = StrojniSoucasti.profilyvlcnI(tvar1, :Ixy, natoceni)
         Ixy_hod = dopln_jednotku(Ixy_hod, u"mm^4")
+        S_hod, _ = haskey(tvar1, :S) ? (getv(:S), nothing) : StrojniSoucasti.profilyvlcnS(tvar1)
+        S_hod = dopln_jednotku(S_hod, u"mm^2")
+        Tx, Ty = teziste()
+        x0, y0 = stred_souradnice()
+        Ixy_hod = ustrip(uconvert(u"mm^4", Ixy_hod)) * u"mm^4" +
+            ustrip(uconvert(u"mm^2", S_hod)) * (Tx - x0) * (Ty - y0) * u"mm^4"
         Ixy_info = "kvadratický moment průřezu součinitele [mm⁴]"
         return Ixy_hod, Ixy_str, Ixy_info # Vrátí hodnotu, vzorec a informaci pro kvadratický moment Ixy
     # ------------------------------------------------------------
@@ -258,24 +313,57 @@ function profilyvlcn(tvar1::Dict, velicina::Symbol; natoceni=0)
     # Sx - Statický moment plochy podle osy x [mm^3]
     # ------------------------------------------------------------
     elseif velicina == :Sx  # Statický moment plochy podle osy x [mm^3]
-        Sx_hod, Sx_str = nothing, "int(y dS, S)"
+        if haskey(tvar1, :Sx) && tvar1[:Sx] !== nothing
+            Sx_hod = dopln_jednotku(tvar1[:Sx], u"mm^3")
+            Sx_str = haskey(tvar1, :Sx_str) ? tvar1[:Sx_str] : ""
+        else
+            S_hod, _ = haskey(tvar1, :S) ? (getv(:S), nothing) : StrojniSoucasti.profilyvlcnS(tvar1)
+            S_hod = dopln_jednotku(S_hod, u"mm^2")
+            Tx, Ty = teziste()
+            _, y0 = stred_souradnice()
+            Sx_hod = ustrip(uconvert(u"mm^2", S_hod)) * (Ty - y0) * u"mm^3"
+            Sx_str = "S*(yT-y0)"
+        end
         Sx_info = "Statický moment plochy podle osy x [mm^3]"
         return Sx_hod, Sx_str, Sx_info # Vrátí hodnotu, vzorec a informaci
     # ------------------------------------------------------------
     # Sy - Statický moment plochy podle osy y [mm^3]
     # ------------------------------------------------------------
     elseif velicina == :Sy  # Statický moment plochy podle osy y [mm^3]
-        Sy_hod, Sy_str = nothing, "int(x dS, S)"
+        if haskey(tvar1, :Sy) && tvar1[:Sy] !== nothing
+            Sy_hod = dopln_jednotku(tvar1[:Sy], u"mm^3")
+            Sy_str = haskey(tvar1, :Sy_str) ? tvar1[:Sy_str] : ""
+        else
+            S_hod, _ = haskey(tvar1, :S) ? (getv(:S), nothing) : StrojniSoucasti.profilyvlcnS(tvar1)
+            S_hod = dopln_jednotku(S_hod, u"mm^2")
+            Tx, Ty = teziste()
+            x0, _ = stred_souradnice()
+            Sy_hod = ustrip(uconvert(u"mm^2", S_hod)) * (Tx - x0) * u"mm^3"
+            Sy_str = "S*(xT-x0)"
+        end
         Sy_info = "Statický moment plochy podle osy y [mm^3]"
         return Sy_hod, Sy_str, Sy_info # Vrátí hodnotu, vzorec a informaci
     # ------------------------------------------------------------
     # sx - staticka hodnota sx [mm]
     # ------------------------------------------------------------
     elseif velicina == :sx
+        if haskey(tvar1, :sx) && tvar1[:sx] !== nothing
+            sx_hod = dopln_jednotku(tvar1[:sx], u"mm")
+            sx_str = haskey(tvar1, :sx_str) ? tvar1[:sx_str] : ""
+        else
+            sx_hod, sx_str = nothing, ""
+        end
+        sx_info = "statická hodnota sx [mm]"
+        return sx_hod, sx_str, sx_info
     # ------------------------------------------------------------
     # T - souřadnice těžiště [mm]
     # ------------------------------------------------------------
     elseif velicina == :T
+        Tx, Ty = teziste()
+        T_hod = (Tx * u"mm", Ty * u"mm")
+        T_str = haskey(tvar1, :T_str) ? tvar1[:T_str] : ""
+        T_info = "souřadnice těžiště (x, y) [mm]"
+        return T_hod, T_str, T_info
     # ------------------------------------------------------------
     # Neznámá veličina
     # ------------------------------------------------------------

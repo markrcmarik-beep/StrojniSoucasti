@@ -13,7 +13,7 @@ using StrojniSoucasti, Unitful
         @test dims1[:R] == 0u"mm"
         @test !haskey(dims1, :S) # vlastnost S není přítomna
 
-        dims1a = profily("PLO20.5x10 ČSN") # rozměry bez mezery
+        dims1a = profily("PLO 20.5x10 ČSN") # rozměry bez mezery
         @test dims1a[:info] == "PLO"
         @test dims1a[:a] == 20.5u"mm"
         @test dims1a[:b] == 10u"mm"
@@ -21,6 +21,8 @@ using StrojniSoucasti, Unitful
         @test dims1a[:zkratka] == "ČSN"
         @test dims1a[:zkratka_info] == "Zkratka pro normu, např. ČSN, ISO, DIN"
         @test !haskey(dims1a, :S)
+        #dims1b = profily("PLO 20.5x10")
+        #@test dims1b === nothing # PLO bez mezery mezi PLO a rozměry je chyba
 
         dims2 = profily("PLO 20x10", "S") # rozměry + vlastnosti
         @test dims2[:info] == "PLO"
@@ -30,7 +32,7 @@ using StrojniSoucasti, Unitful
         @test haskey(dims2, :S)
         @test dims2[:S] == 200u"mm^2"
 
-        dims2a = profily("PLO20x10", "S", natoceni=45*pi/180) # rozměry + vlastnosti + natočení
+        dims2a = profily("PLO 20x10", "S", natoceni=45*pi/180) # rozměry + vlastnosti + natočení
         @test dims2a[:info] == "PLO"
         @test dims2a[:a] == 20u"mm"
         @test dims2a[:b] == 10u"mm"
@@ -45,6 +47,8 @@ using StrojniSoucasti, Unitful
         @test dims3c[:b] == 35u"mm"
         @test dims3c[:t] == 5u"mm"
         @test dims3c[:R] ≈ 7.95373788u"mm"
+        dims3a1 = profily("TR4HR50x35x5", "S")
+        @test dims3a1 === nothing
 
         dims3a = profily("TR4HR 50x35x5", "S", "Ix") # rozměry + vlastnosti
         @test dims3a[:info] == "TR4HR"
@@ -133,16 +137,16 @@ function _test_i80_rozmery(dims, material)
 end
 
 i80_variants = (
-    "I80",
+    #"I80",
     "I 80",
-    "I\t80",
-    "I80.0",
+    #"I\t80",
+    #"I80.0",
     "I 80.0",
-    "I80 ČSN",
+    #"I80 ČSN",
     "I 80 ČSN",
-    "I80 ČSN425550",
+    #"I80 ČSN425550",
     "I 80 ČSN425550",
-    "I80 ČSN 42 5550",
+    #"I80 ČSN 42 5550",
     "I 80 ČSN 42 5550",
 )
 
@@ -257,16 +261,16 @@ function _test_ipe80_rozmery(dims, material)
 end
 
 ipe80_variants = (
-    "IPE80",
+    #"IPE80",
     "IPE 80",
-    "IPE\t80",
-    "IPE80.0",
+    #"IPE\t80",
+    #"IPE80.0",
     "IPE 80.0",
-    "IPE80 ČSN",
+    #"IPE80 ČSN",
     "IPE 80 ČSN",
-    "IPE80 ČSN425553",
+    #"IPE80 ČSN425553",
     "IPE 80 ČSN425553",
-    "IPE80 ČSN 42 5553",
+    #"IPE80 ČSN 42 5553",
     "IPE 80 ČSN 42 5553",
 )
 

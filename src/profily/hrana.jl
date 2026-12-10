@@ -1,51 +1,19 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Funkce řeší sražené, zaoblené hrany strojních součástí. Vrací 
-# plochu vnitřní nebo vnější dle tvaru stažení, zaoblení. Pro 
-# zaoblení vrací délku stěny do špičky (k hraně vznikající bez 
-# zaoblení). Pro sražení rovnostranné možné nahrazující zaoblení.
-# ver: 2026-04-04
-## Funkce: hrana()
+## ver: 2026-12-09
+# Funkce: hrana()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
-# StrojniSoucasti/src/hrana.jl
-#
-## Vzor:
-##  = hrana(
-## Vstupní proměnné:
-# rozmer - Textová hodnota rozměru. Např: "2x2", "3x45deg", "R5"
-# uhel - Vstupní hodnota úhlu hrany. [rad] 
-#   Např: pi/2, pi/3, pi/4, 90deg, 60deg, pi/2rad, ...
-# smer - Směr měření plochy.
-#   "in" Vnitřním plocha (uvnitř srážení, zaoblení)
-#   "out" Vnější plocha 
-## Výstupní proměnné:
-# hodn - Hodnota plochy alternativních rozměrů 
-#   :S - Hledaná plocha [mm2]
-#   :o - Délka zaoblení (obvod části kruhu) [mm]
-#   .a - Délka stěny k hraně před sražením, zaoblením pokud je 
-#       zadáno zaoblení [mm]
-#   .R - Alternativa zaoblení pokud je zadáno rovnoměrné srážení [mm]
+# StrojniSoucasti/src/profily/hrana.jl
 ## Použité balíčky
-# ---
+#
 ## Použité uživatelské funkce:
-#
-## Příklad:
-# A1 = hrana("2x2", π/2, "out")
-# => Dict(:info=>"sražení", :rozmer=>"2x2", :x1=>2, :x2=>2, :S=>2.0, 
-#   :o=>2.8284271247461903)
-# A2 = hrana("2x45deg", π/2, "out")
-#
-# B = hrana("R5", π/2, "out")
-# => Dict(:info=>"R", :rozmer=>"R5", :R=>5, :S=>7.853981633974483, 
-#   :o=>7.853981633974483, :a=>5)
 #
 ###############################################################
 ## Použité proměnné vnitřní:
 #
-
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "hrana.md"), String))
+"""
 function hrana(inputStr::String, uhel::Real=pi/2, smer::String="out")
 
     # -----------------------------------------------------------

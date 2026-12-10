@@ -14,7 +14,6 @@ using Test
     include("matematika_test/parse_numeric_smart_test.jl")
     include("matematika_test/vyhodnot_vyraz_test.jl")
     # materialy
-
     include("materialy_test/_materialyNactiDB_test.jl")
     include("materialy_test/dovoleneNapeti_test.jl")
     include("materialy_test/bezpecnostgammaM_test.jl")
