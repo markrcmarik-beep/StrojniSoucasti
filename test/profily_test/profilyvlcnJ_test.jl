@@ -33,6 +33,12 @@ using StrojniSoucasti
         :D => 20
     )
 
+    KR_02 = Dict(
+        :info => "KR",
+        :D => 20,
+        :d => 10
+    )
+
     TRKR_01 = Dict(
         :info => "TRKR",
         :D => 20,
@@ -42,6 +48,12 @@ using StrojniSoucasti
     _4HR_01 = Dict(
         :info => "4HR",
         :a => 20
+    )
+
+    _4HR_02 = Dict(
+        :info => "4HR",
+        :a => 20,
+        :b => 10
     )
 
     _6HR_01 = Dict(
@@ -86,6 +98,10 @@ using StrojniSoucasti
         @test isapprox(Ip_kr, 15707.963267948966, atol=1e-3)
         @test txt_kr == "π/32*D⁴"
 
+        Ip_kr_d, txt_kr_d = StrojniSoucasti.profilyvlcnJ(KR_02, :Jp)
+        @test isapprox(Ip_kr_d, pi / 32 * (20^4 - 10^4), atol=1e-3)
+        @test txt_kr_d == "π/32*(D⁴ - d⁴)"
+
         Ip_trkr, txt_trkr = StrojniSoucasti.profilyvlcnJ(TRKR_01, :Jp)
         @test isapprox(Ip_trkr, 14726.215563702155, atol=1e-3)
         @test txt_trkr == "π/32*(D⁴ - d⁴)"
@@ -93,6 +109,11 @@ using StrojniSoucasti
         Ip_4hr, txt_4hr = StrojniSoucasti.profilyvlcnJ(_4HR_01, :Jp)
         @test isapprox(Ip_4hr, 26666.666666666664, atol=1e-3)
         @test txt_4hr == "1/6*a⁴"
+
+        Jt_4hr_rect, txt_4hr_rect = StrojniSoucasti.profilyvlcnJ(_4HR_02, :Jt)
+        expected_Jt_4hr_rect = 10*20^3/3 * (1 - 0.63*10/20 + 0.052*(10/20)^5)
+        @test isapprox(Jt_4hr_rect, expected_Jt_4hr_rect, atol=1e-3)
+        @test txt_4hr_rect == "b*a³/3*(1 - 0.63*b/a + 0.052*(b/a)^5)"
 
         Ip_6hr, txt_6hr = StrojniSoucasti.profilyvlcnJ(_6HR_01, :Jp)
         @test isapprox(Ip_6hr, 173205.0807568877, atol=1e-3)
@@ -112,11 +133,11 @@ using StrojniSoucasti
     @testset "kompatibilita :Jt" begin
         Jt1, txt1 = StrojniSoucasti.profilyvlcnJ(PLO_01, :Jt)
         @test isapprox(Jt1, 18310.000000000004, atol=1e-3)
-        @test txt1 == "b*a³/3*(1 - 0.63*a/b + 0.052*(a/b)^5)"
+        @test txt1 == "b*a³/3*(1 - 0.63*b/a + 0.052*(b/a)^5)"
 
         Jt2, txt2 = StrojniSoucasti.profilyvlcnJ(PLO_02, :Jt)
         @test isapprox(Jt2, 5.457601203703703e6, atol=1e-3)
-        @test txt2 == "b*a³/3*(1 - 0.63*a/b + 0.052*(a/b)^5)"
+        @test txt2 == "b*a³/3*(1 - 0.63*b/a + 0.052*(b/a)^5)"
 
         Jt3, txt3 = StrojniSoucasti.profilyvlcnJ(PLO_03, :Jt)
         @test isapprox(Jt3, 18310.000000000004, atol=1e-3)
@@ -124,7 +145,7 @@ using StrojniSoucasti
 
         Jt4, txt4 = StrojniSoucasti.profilyvlcnJ(OBD_01, :Jt)
         @test isapprox(Jt4, 80841.50783999999, atol=1e-3)
-        @test txt4 == "b*a³/3*(1 - 0.63*a/b + 0.052*(a/b)^5)"
+        @test txt4 == "b*a³/3*(1 - 0.63*b/a + 0.052*(b/a)^5)"
 
         Jt5, txt5 = StrojniSoucasti.profilyvlcnJ(KR_01, :Jt)
         @test isapprox(Jt5, pi / 32 * 20^4, atol=1e-3)

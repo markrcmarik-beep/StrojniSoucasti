@@ -32,7 +32,7 @@ vystupni_promenne = profiltvary(inputStr)
 *"4HR {a}" - "4HR 20"* - čtyřhranný profil
 *"4HR {a}R{r}" - "4HR 20R3"* - čtyřhranný profil s rádiusem
 *"4HR {a}x{b}" - "4HR 20x10"* - čtyřhranný profil obdélníkový
-*"4HR {a}x{b}R{r}" - "4HR 20x10R3"* - čtyřhranný profil obdélníkový s rá
+*"4HR {a}x{b}R{r}" - "4HR 20x10R3"* - čtyřhranný profil obdélníkový s rádiusem
 - *"6HR"* - šestihranný profil
 *"6HR {s}" - "6HR 20"* - šestihranný profil
 - *"I"* - I profil bez zaoblení
@@ -43,6 +43,18 @@ vystupni_promenne = profiltvary(inputStr)
 - `args...` - (nepoužito)
 ## Výstupní proměnné:
 - `dims` - Struktura (Dict) s rozměry a informacemi o tvaru, např.: Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm", "R" => 3u"mm")
+    - struktura obsahuje klíče:
+        - *info* - tvar profilu (řetězec, např. "PLO", "OBD", "KR", "TRKR", "4HR", "TR4HR", "6HR")
+        - *a, b, t, D, d, s, R* - parametry profilu (v závislosti na tvaru)
+    - *PLO* - Dict("info" => "PLO", "a" => ::číslo s jednotkou, "b" => ::číslo s jednotkou, "R" => ::číslo s jednotkou)
+    - *OBD* - Dict("info" => "OBD", "a" => ::číslo s jednotkou, "b" => ::číslo s jednotkou, "R" => ::číslo s jednotkou)
+    - *KR* - Dict("info" => "KR", "D" => ::číslo s jednotkou, "d" => ::číslo s jednotkou)
+    - *TRKR* - Dict("info" => "TRKR", "D" => ::číslo s jednotkou, "t" => ::číslo s jednotkou)
+    - *4HR* - Dict("info" => "4HR", "a" => ::číslo s jednotkou, "b" => ::číslo s jednotkou, "R" => ::číslo s jednotkou)
+    - *6HR* - Dict("info" => "6HR", "s" => ::číslo s jednotkou)
+    - *I* - Dict("info" => "I", dle tabulek ČSN 425550)
+    - *IPE* - Dict("info" => "IPE", dle tabulek ČSN 425553)
+    - *TR4HR* - Dict("info" => "TR4HR", dle tabulek ČSN 425720)
 ## Příklad:
 ```julia
 dims = profiltvary("PLO 20x10R3")

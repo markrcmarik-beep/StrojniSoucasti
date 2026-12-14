@@ -24,7 +24,7 @@ function materialyCSN(db, name::AbstractString)::Union{Dict{String, Any},
 # pomocné funkce konec
 # ---------------------------------------------------------------------
     # -----------------------------------------------------
-    # OCEL (11-17, 19), Ocel na lití (42)
+    # OCEL (11-17, 19)
     # -----------------------------------------------------
     regex1a = r"^\s*(1[0-7]|19)\s?(\d{3})(?:\.(\d{1,2}))?(?:\s+(.+?))?\s*$" # oceli (11-17, 19)
     m1a = match(regex1a, name)
@@ -76,6 +76,9 @@ function materialyCSN(db, name::AbstractString)::Union{Dict{String, Any},
            return VV
         end
     end
+    # -----------------------------------------------------
+    # Ocel na lití (42)
+    # -----------------------------------------------------
     regex1b = r"^\s*(42)\s?(\d{4})(?:\.(\d{1,2}))?(?:\s+(.+?))?\s*$" # Ocel na lití
     m1b = match(regex1b, name)
     if m1b !== nothing
@@ -203,9 +206,6 @@ function materialyCSN(db, name::AbstractString)::Union{Dict{String, Any},
         return VV
     end
     VV = StrojniSoucasti._materialyNactiDB(db, "name_CSN", name, "ČSN", "pryz")
-    if VV !== nothing
-        return VV
-    end
     if VV !== nothing
         return VV
     end

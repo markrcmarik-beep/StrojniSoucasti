@@ -1,43 +1,19 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Vypočet průřezový modul v krutu pro různé tvary dle zkratky označeni.
-# ver: 2026-07-06
-## Funkce: profilyvlcnWk()
+## ver: 2026-12-12
+# Funkce: profilyvlcnWk()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/profilyvlcnWk.jl
-#
-## Vzor:
-## vystupni_promenne = profilyvlcnWk(tvar1, velicina)
-## Vstupní proměnné:
-# tvar1 - slovník (Dict) s informacemi o tvaru, např.:
-#    Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm")
-#    Dict("info" => "KR", "D" => 30u"mm")
-#    Dict("info" => "TRKR", "D" => 30u"mm", "d" => 20u"mm")
-#    Dict("info" => "4HR", "a" => 20u"mm")
-#    Dict("info" => "6HR", "s" => 20u"mm")
-#    Dict("info" => "TR4HR", "a" => 20u"mm", "b" => 10u"mm", "t" => 4u"mm")
-# velicina - hledaná veličina: 
-#    :Wk - Průřezový modul v krutu [mm³]
-#    :Wt - Průřezový modul v krutu pro šestihrannou tyč [mm³]
-## Výstupní proměnné:
-# vystupni_promenne - Struktura (Dict) s rozměry profilu a
-# případně i s vypočtenými vlastnostmi. V tomto případě 
-# průřezový modul v krutu Wk.
-## Použité balíčky:
+## Použité balíčky
 #
 ## Použité uživatelské funkce:
 #
-## Příklad:
-# tvar = Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm") # Definice 
-#   tvaru plošné tyče o rozměrech 20 mm x 10 mm
-# Wk, vzorec = profilyvlcnWk(tvar, :Wk) # Průřezový modul v krutu pro 
-#   plošnou tyč vrátí Wk a použitý vzorec
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcnWk.md"), String))
+"""
 function profilyvlcnWk(tvar1::Dict, velicina::Symbol = :Wt)
     info = tvar1[:info] # Získání informace o tvaru
     # Pomocné funkce na čtení parametrů
@@ -51,7 +27,7 @@ function profilyvlcnWk(tvar1::Dict, velicina::Symbol = :Wt)
     # -----------------------------------------------------------
     # Kruhová tyč
     if info == "KR" # Kruhová tyč
-        if velicina == :Wk || velicina == :Wt
+        if velicina == :Wk || velicina == :Wt || velicina == :Wp
             getv(:d) === missing ? d = 0 : d = getn(:d)
             D = getn(:D)
             if d == 0
@@ -66,7 +42,7 @@ function profilyvlcnWk(tvar1::Dict, velicina::Symbol = :Wt)
     # -----------------------------------------------------------
     # Trubka kruhová
     elseif info == "TRKR" # Trubka kruhová
-        if velicina == :Wk || velicina == :Wt
+        if velicina == :Wk || velicina == :Wt || velicina == :Wp
             D, d = getn(:D), getn(:d) # Vnější a vnitřní průměr
             Wk, Wk_str = pi/16*(D^4 - d^4)/D, "π/16*(D⁴ - d⁴)/D"
             return Wk, Wk_str
@@ -99,6 +75,9 @@ function profilyvlcnWk(tvar1::Dict, velicina::Symbol = :Wt)
             a, b = getn(:a), getn(:b) # Šířka a výška
             return a*b^2/4*(1 - 0.63*b/a + 0.052*(b/a)^5), 
                 "a*b²/4*(1 - 0.63*b/a + 0.052*(b/a)^5)" # ??????????????
+        elseif velicina == :Wp
+            a, b = getn(:a), getn(:b) # Šířka a výška
+            return a*b^2/6, "a*b²/6"
         else
             error("Neznámá veličina: $velicina pro tvar $info")
         end
@@ -111,6 +90,9 @@ function profilyvlcnWk(tvar1::Dict, velicina::Symbol = :Wt)
         elseif velicina == :Wt
             s = getn(:s) # Strana
             return 0.98*s^3, "0.98*s³"
+        elseif velicina == :Wp
+            s = getn(:s) # Strana
+            return 0.866*s^3, "0.866*s³"
         else
             error("Neznámá veličina: $velicina pro tvar $info")
         end

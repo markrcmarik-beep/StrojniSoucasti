@@ -17,6 +17,19 @@ using StrojniSoucasti
         :R => 2
     )
 
+    OBD_01 = Dict(
+        :info => "OBD",
+        :a => 30,
+        :b => 12
+    )
+
+    OBD_02 = Dict(
+        :info => "OBD",
+        :a => 30,
+        :b => 12,
+        :R => 2
+    )
+
     KR_01a = Dict(
         :info => "KR",
         :D => 20,
@@ -49,6 +62,19 @@ using StrojniSoucasti
         :R => 3
     )
 
+    _4HR_03 = Dict(
+        :info => "4HR",
+        :a => 20,
+        :b => 10
+    )
+
+    _4HR_04 = Dict(
+        :info => "4HR",
+        :a => 20,
+        :b => 10,
+        :R => 3
+    )
+
     _6HR_01 = Dict(
         :info => "6HR",
         :s => 20/sqrt(3) # s = 20
@@ -73,6 +99,10 @@ using StrojniSoucasti
         @test isapprox(S1, 200, atol=1e-3)
         @test txt1 == "a*b"
 
+        S_OBD, txt_OBD = StrojniSoucasti.profilyvlcnS(OBD_01)
+        @test isapprox(S_OBD, 360, atol=1e-3)
+        @test txt_OBD == "a*b"
+
         S2, txt2 = StrojniSoucasti.profilyvlcnS(KR_01a)
         @test isapprox(S2, 314.1592653589793, atol=1e-3)
         @test txt2 == "π*(D/2)²"
@@ -91,6 +121,10 @@ using StrojniSoucasti
         S4, txt4 = StrojniSoucasti.profilyvlcnS(_4HR_01)
         @test isapprox(S4, 400, atol=1e-3)
         @test txt4 == "a²"
+
+        S4_rect, txt4_rect = StrojniSoucasti.profilyvlcnS(_4HR_03)
+        @test isapprox(S4_rect, 200, atol=1e-3)
+        @test txt4_rect == "a*b"
 
         S5, txt5 = StrojniSoucasti.profilyvlcnS(_6HR_01)
         @test isapprox(S5, 115.47005383792518, atol=1e-3)
@@ -112,9 +146,19 @@ using StrojniSoucasti
         @test S >= 196.5 && S <= 196.6
         @test txt == "a*b - 4*Sr(R)"
 
+        S_OBD, txt_OBD = StrojniSoucasti.profilyvlcnS(OBD_02)
+        expected_S_OBD = 30 * 12 - 4 * StrojniSoucasti.hrana("R2")[:S]
+        @test isapprox(S_OBD, expected_S_OBD, atol=1e-3)
+        @test txt_OBD == "a*b - 4*Sr(R)"
+
         S2, txt2 = StrojniSoucasti.profilyvlcnS(_4HR_02, :S)
         @test S2 < 400
         @test occursin("4*Sr(R)", txt2)
+
+        S3, txt3 = StrojniSoucasti.profilyvlcnS(_4HR_04)
+        expected_S3 = 20 * 10 - 4 * StrojniSoucasti.hrana("R3")[:S]
+        @test isapprox(S3, expected_S3, atol=1e-3)
+        @test txt3 == "a*b - 4*Sr(R)"
     end
 
     @testset "chybove stavy" begin

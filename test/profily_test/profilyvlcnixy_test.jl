@@ -47,10 +47,10 @@ using StrojniSoucasti
         Iy = 20 * 30^3 / 12 # b * a^3 / 12
 
         ix, _ = StrojniSoucasti.profilyvlcnixy(tvar, :ix)
-        @test ix ≈ 4.714045207910317
+        @test ix ≈ sqrt(Ix / S)
 
         iy, _ = StrojniSoucasti.profilyvlcnixy(tvar, :iy)
-        @test iy ≈ 7.0710678118654755
+        @test iy ≈ sqrt(Iy / S)
     end
 
     @testset "6HR (symmetrical)" begin

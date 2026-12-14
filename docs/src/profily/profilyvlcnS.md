@@ -3,7 +3,7 @@
 ## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
-Vypočet plochy pro různé tvary dle zkratky označeni.
+Vypočet plochy pro různé tvary dle zkratky označeni. Výpočetní vzorce a jejich textové zápisy se načítají ze souboru `profilyvlcn.toml`.
 ## Vzor:
 vystupni_promenne = profilyvlcnS(vstupni_promenne)
 ## Vstupní proměnné:

@@ -169,19 +169,26 @@ function profiltvary(inputStr::AbstractString)
         # TR4HR : TR4HR{a}x{t} , TR4HR{a}x{b}x{t} , TR4HR{a}x{b}x{t}R{r}
         # -------------------------------------------------------
         (
-            r"^TR4HR(\d+(?:\.\d+)?)X(\d+(?:\.\d+)?)X(\d+(?:\.\d+)?)(R(\d+(?:\.\d+)?))?$",
+            r"^TR4HR(\d+(?:\.\d+)?)X(\d+(?:\.\d+)?)X(\d+(?:\.\d+)?)(R(\d+(?:\.\d+)?))?$", # pokud tvar obsahuje R není standard
             function (m)
                 a = parse(Float64, m.captures[1])
                 b = parse(Float64, m.captures[2])
                 t = parse(Float64, m.captures[3])
                 r = m.captures[5] === nothing ? nothing : parse(Float64, m.captures[5])
                 if r !== nothing
+                    standard01=false
                     if r > min(a, b) / 2
                         return false
                     end
+                else
+                    standard01=true
                 end
                 # Zkusit databázi standardních profilů
-                A = profil_TR4HR_CSN425720(s)
+                if standard01
+                    A = profil_TR4HR_CSN425720(s)
+                else
+                    A = nothing
+                end
                 if A !== nothing
                     dims[:info] = "TR4HR"
                     dims[:a] = A.a * u"mm"
@@ -213,12 +220,19 @@ function profiltvary(inputStr::AbstractString)
                 t = parse(Float64, m.captures[2])
                 r = m.captures[4] === nothing ? nothing : parse(Float64, m.captures[4])
                 if r !== nothing
+                    standard01=false
                     if r > min(a, b) / 2
                         return false
                     end
+                else
+                    standard01=true
                 end
                 # Zkusit databázi standardních profilů
-                A = profil_TR4HR_CSN425720(s)
+                if standard01
+                    A = profil_TR4HR_CSN425720(s)
+                else
+                    A = nothing
+                end
                 if A !== nothing
                     dims[:info] = "TR4HR"
                     dims[:a] = A.a * u"mm"
