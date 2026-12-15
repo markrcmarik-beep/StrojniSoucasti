@@ -1,4 +1,4 @@
-﻿# ver: 2026-09-29
+﻿# ver: 2026-12-15
 # Testovací skript pro funkci namahaniotl.jl
 # Testuje namáhání na otlačení (plošný tlak) s různými typy zatížení
 
@@ -75,7 +75,7 @@ zatížení: statický
 --------------------------------------------------------------
 zadání:
 F = 5000 N   Zatěžující síla
-S = a*b - 4*Sr(R) = 400 mm^2   Kontaktní plocha
+S = a² = 400 mm^2   Kontaktní plocha
 sigmaDotl = 250 MPa   Dovolené napětí na otlačení
 Re = 250 MPa   Mez kluzu
 --------------------------------------------------------------

@@ -1,5 +1,5 @@
 ## funkce `profiltvary.jl`
-## Funkce Julia v1.12
+## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
 Funkce řeší textové označení tvaru dle ČSN a vrací strukturu s rozměry.
@@ -19,9 +19,11 @@ vystupni_promenne = profiltvary(inputStr)
 - `inputStr` - Textové označení tvaru dle ČSN.
 **Podporované tvary:**
 - *"PLO"* - obdélníkový profil
+*"PLO {a}", "PLO {a}R{r}" - například "PLO 20", "PLO 20R3"; `b` se dopočítá jako `a`*
 *"PLO {a}x{b}" - "PLO 20x10"* - obdélníkový profil
 *"PLO {a}x{b}R{r}" - "PLO 20x10R3*" - obdélníkový profil s rádiusem
 - *"OBD"* - obdélníkový profil
+*"OBD {a}", "OBD {a}R{r}" - například "OBD 20", "OBD 20R3"; `b` se dopočítá jako `a`*
 *"OBD {a}x{b}" - "OBD 20x10"* - obdélníkový profil
 *"OBD {a}x{b}R{r}" - "OBD 20x10R3"* - obdélníkový profil s rádiusem
 - *"KR"* - kruhový profil

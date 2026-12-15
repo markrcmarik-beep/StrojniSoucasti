@@ -1,7 +1,27 @@
-# ver: 2026-07-16
+# ver: 2026-12-14
 using StrojniSoucasti, Unitful, Test
 
 @testset "profiltvary" begin
+    @testset "PLO, OBD a 4HR se společným výpočtem rozměrů" begin
+        for profil in ("PLO", "OBD", "4HR"), (suffix, a, b, r) in (
+            ("20", 20, 20, 0),
+            ("20R3", 20, 20, 3),
+            ("20x20", 20, 20, 0),
+            ("20x20R3", 20, 20, 3),
+            ("20x10", 20, 10, 0),
+            ("20x10R3", 20, 10, 3),
+        )
+            dims = StrojniSoucasti.profiltvary(profil * suffix)
+            @test dims[:info] == profil
+            @test dims[:a] == a * u"mm"
+            @test dims[:b] == b * u"mm"
+            @test dims[:R] == r * u"mm"
+            @test dims[:standard] == "ČSN"
+            @test dims[:material] === nothing
+            @test Set(keys(dims)) == Set((:info, :a, :b, :R, :standard, :material))
+        end
+    end
+
     dims = StrojniSoucasti.profiltvary("OBD20.5x15R3")
     @test dims[:info] == "OBD"
     @test dims[:a] == 20.5u"mm"
@@ -110,3 +130,5 @@ using StrojniSoucasti, Unitful, Test
     @test StrojniSoucasti.profiltvary("TRKR 20x10") === nothing
     @test StrojniSoucasti.profiltvary("HEM100") === nothing
 end
+
+nothing

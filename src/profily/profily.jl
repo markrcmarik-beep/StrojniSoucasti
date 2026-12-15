@@ -139,13 +139,15 @@ function profily(inputStr::AbstractString, args::AbstractString... ; natoceni::N
     end
     if profile in ["PLO", "OBD", "KR", "TRKR", "4HR", "6HR"] && prof01 === nothing
         dims = StrojniSoucasti.profiltvary(clean)
-        # Přidáme extrahovanou zkratku normy, pokud byla v inputu
-        if dims !== nothing && zkratka_extracted !== nothing
-            dims[:zkratka] = zkratka_extracted
-            dims[:zkratka_info] = "Zkratka pro normu, např. ČSN, ISO, DIN"
-            # Pokud máme i normu s čísly, přidáme ji
-            if norma_extracted !== nothing
+        if dims !== nothing
+            if norma_extracted === nothing
+                pop!(dims, :standard, nothing)
+            else
                 dims[:standard] = norma_extracted
+            end
+            if zkratka_extracted !== nothing
+                dims[:zkratka] = zkratka_extracted
+                dims[:zkratka_info] = "Zkratka pro normu, např. ČSN, ISO, DIN"
             end
         end
         # -----------------------------------------------------------

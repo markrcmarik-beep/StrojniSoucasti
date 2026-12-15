@@ -1,41 +1,19 @@
-﻿## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Vypočet průřezového modulu v ohybu Wo pro různé tvary dle zkratky označení.
-# ver: 2026-07-06
-## Funkce: profilyvlcnWo()
+﻿## ver: 2026-12-15
+# Funkce: profilyvlcnWo()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/profilyvlcnWo.jl
-#
-## Vzor:
-## vystupni_promenne = profilyvlcnWo(vstupni_promenne)
-## Vstupní proměnné:
-# tvar1 - slovník (Dict) s informacemi o tvaru, např.:
-#    Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm")
-#    Dict("info" => "KR", "D" => 30u"mm")
-#    Dict("info" => "TRKR", "D" => 20u"mm", "d" => 10u"mm")
-#    Dict("info" => "4HR", "a" => 20u"mm")
-#    Dict("info" => "6HR", "s" => 20u"mm")
-#    Dict("info" => "TR4HR", "a" => 20u"mm", "b" => 10u"mm", "t" => 4u"mm")
-# velicina - hledaná veličina: 
-#    :Wo - Průřezový modul v ohybu [mm³]
-## Výstupní proměnné:
-# vystupni_promenne - Struktura (Dict) s rozměry profilu a
-#   případně i s vypočtenými vlastnostmi. V tomto případě Wo.
-## Použité balíčky:
-# ---
+## Použité balíčky
+# TOML
 ## Použité uživatelské funkce:
-#
-## Příklad:
-# tvar = Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm") # Definice 
-#   tvaru plošné tyče s rozměry a=20 mm, b=10 mm
-# Wo, vzorec = profilyvlcnWo(tvar, :Wo) # Vypočet průřezového modulu 
-#   v ohybu pro tento tvar vrátí Wo a použitý vzorec
+# StrojniSoucasti.vyhodnot_vyraz()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcnWo.md"), String))
+"""
 function profilyvlcnWo(tvar1::Dict, velicina::Symbol = :Wo, natoceni=0)
     info = tvar1[:info] # Získání informace o tvaru
     # Pomocné funkce na čtení parametrů
@@ -105,18 +83,18 @@ function profilyvlcnWo(tvar1::Dict, velicina::Symbol = :Wo, natoceni=0)
     elseif info == "4HR" # Čtyřhranná tyč
         if velicina == :Wx
             a = getn(:a)
-            if getv(:b) === missing
+            b = getv(:b) === missing ? a : getn(:b)
+            if a == b
                 return a^3/6, "a³/6"
             else
-                b = getn(:b)
                 return a*b^2/6, "a*b²/6"
             end
         elseif velicina == :Wy
             a = getn(:a)
-            if getv(:b) === missing
+            b = getv(:b) === missing ? a : getn(:b)
+            if a == b
                 return a^3/6, "a³/6"
             else
-                b = getn(:b)
                 return b*a^2/6, "b*a²/6"
             end
         elseif velicina == :Wo

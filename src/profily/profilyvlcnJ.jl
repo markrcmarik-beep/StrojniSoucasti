@@ -1,4 +1,4 @@
-## ver: 2026-12-14
+## ver: 2026-12-15
 # Funkce: profilyvlcnJ()
 ## Autor: Martin
 #
@@ -10,7 +10,7 @@
 # StrojniSoucasti.vyhodnot_vyraz()
 ###############################################################
 ## Použité proměnné vnitřní:
-##
+#
 using TOML
 """
 $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcnJ.md"), String))
@@ -19,6 +19,9 @@ function profilyvlcnJ(tvar1::Dict, velicina::Symbol = :Jt)
     info = tvar1[:info]
     velicina in (:Jp, :Jt, :J) ||
         error("Neznámá veličina: $velicina pro tvar: $info.")
+    if velicina == :J
+        velicina = :Jt
+    end
     getv(k) = haskey(tvar1, k) ? tvar1[k] : missing
     to_num(v, name::Symbol) = begin
         v === missing && error("Chybi parametr: $name")
@@ -33,11 +36,21 @@ function profilyvlcnJ(tvar1::Dict, velicina::Symbol = :Jt)
     numeric = false
     # -----------------------------------------------------------
     # Plochá tyč nebo obdélník
-    if info in ("PLO", "OBD") # Plochá tyč nebo obdélník
+    if info in ("PLO", "OBD", "4HR") # Plochá tyč nebo obdélník
+        section = "PLO_OBD_4HR"
         data[:a], data[:b] = getn(:a), getn(:b)
-        formula_key *= "_(a,b)"
-        if quantity == "Jt"
-            formula_key *= data[:a] <= data[:b] ? "_(a<=b)" : "_(a>b)"
+        if velicina == :Jp
+            if data[:a] == data[:b]
+                formula_key *= "_(a)"
+            else
+                formula_key *= "_(a,b)"
+            end
+        elseif velicina == :Jt
+            if data[:a] == data[:b]
+                formula_key *= "_(a)"
+            else
+                formula_key *= data[:a] <= data[:b] ? "_(a,b)_(a<=b)" : "_(a,b)_(a>b)"
+            end
         end
     # -----------------------------------------------------------
     # Kruhová tyč
@@ -62,22 +75,6 @@ function profilyvlcnJ(tvar1::Dict, velicina::Symbol = :Jt)
         else
             data[:d] = d
             formula_key *= "_(D,d)"
-        end
-    # -----------------------------------------------------------
-    # Čtyřhranná tyč
-    elseif info == "4HR"
-        data[:a] = getn(:a)
-        if getv(:b) === missing
-            formula_key *= "_(a)"
-        else
-            data[:b] = getn(:b)
-            if quantity == "Jp"
-                formula_key *= "_(a,b)"
-            else
-                formula_key *= "_(a,b)"
-                formula_key *= data[:a] <= data[:b] ?
-                    "_(a<=b)" : "_(a>b)"
-            end
         end
     # -----------------------------------------------------------
     # Trubka čtyřhranná

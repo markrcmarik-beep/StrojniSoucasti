@@ -30,17 +30,26 @@ function profilyvlcnS(tvar1::Dict, velicina::Symbol = :S)
 
     data = Dict{Symbol,Any}(:pi => pi)
     section = string(info)
-    hasR = haskey(tvar1, :R)
+    hasR = haskey(tvar1, :R) && !iszero(getn(:R))
     # -----------------------------------------------------------
     # Plochá tyč nebo obdélník
-    if info in ("PLO", "OBD")
+    if info in ("PLO", "OBD", "4HR")
+        section = "PLO_OBD_4HR"
         data[:a], data[:b] = getn(:a), getn(:b)
         if hasR
             R = getn(:R)
             data[:Sr_R] = StrojniSoucasti.hrana("R$(R)")[:S]
-            formula_key = "S_(a,b,R)"
+            if data[:a] == data[:b]
+                formula_key = "S_(a,R)"
+            else
+                formula_key = "S_(a,b,R)"
+            end
         else
-            formula_key = "S_(a,b)"
+            if data[:a] == data[:b]
+                formula_key = "S_(a)"
+            else
+                formula_key = "S_(a,b)"
+            end
         end
     # -----------------------------------------------------------
     # Kruhová ty
@@ -64,28 +73,6 @@ function profilyvlcnS(tvar1::Dict, velicina::Symbol = :S)
         else
             data[:d] = d
             formula_key = "S_(D,d)"
-        end
-    # -----------------------------------------------------------
-    # Čtyřhranná tyč
-    elseif info == "4HR"
-        data[:a] = getn(:a)
-        if getv(:b) === missing
-            if hasR
-                R = getn(:R)
-                data[:Sr_R] = StrojniSoucasti.hrana("R$(R)")[:S]
-                formula_key = "S_(a,R)"
-            else
-                formula_key = "S_(a)"
-            end
-        else
-            data[:b] = getn(:b)
-            if hasR
-                R = getn(:R)
-                data[:Sr_R] = StrojniSoucasti.hrana("R$(R)")[:S]
-                formula_key = "S_(a,b,R)"
-            else
-                formula_key = "S_(a,b)"
-            end
         end
     # -----------------------------------------------------------
     # Šestihranná tyč

@@ -11,8 +11,10 @@ vystupni_promenne = profily(inputStr, args...; natoceni=0)
 ## Vstupní proměnné:
 - `inputStr` - Textové označení tvaru profilu dle ČSN. Dle: **Podporované tvary**.
     **Podporované tvary:**
+    - *"PLO {a}", "PLO {a}R{r}"* - čtvercový profil, např: "PLO 20", "PLO 20R3"
     - *"PLO {a}x{b}"* - obdélníkový profil např: "PLO 20x10"
     - *"PLO {a}x{b}R{r}"* - obdélníkový profil s rádiusem např: "PLO 20x10R3"
+    - *"OBD {a}", "OBD {a}R{r}"* - čtvercový profil, např: "OBD 20", "OBD 20R3"
     - *"OBD {a}x{b}"* - obdélníkový profil např: "OBD 20x10"
     - *"OBD {a}x{b}R{r}"* - obdélníkový profil s rádiusem např: "OBD 20x10R3"
     - *"KR {D}"* - kruhový profil. např: "KR 20"

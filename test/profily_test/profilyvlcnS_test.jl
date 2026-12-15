@@ -1,6 +1,7 @@
-# ver: 2026-12-05
+# ver: 2026-12-15
 using Test
 using StrojniSoucasti
+using Unitful
 
 @testset "profilyvlcnS - plocha prurezu" begin
 
@@ -53,12 +54,14 @@ using StrojniSoucasti
 
     _4HR_01 = Dict(
         :info => "4HR",
-        :a => 20
+        :a => 20,
+        :b => 20
     )
 
     _4HR_02 = Dict(
         :info => "4HR",
         :a => 20,
+        :b => 20,
         :R => 3
     )
 
@@ -145,6 +148,26 @@ using StrojniSoucasti
         S, txt = StrojniSoucasti.profilyvlcnS(PLO_02, :S)
         @test S >= 196.5 && S <= 196.6
         @test txt == "a*b - 4*Sr(R)"
+
+        PLO_R_units = Dict(
+            :info => "PLO",
+            :a => 20u"mm",
+            :b => 10u"mm",
+            :R => 2u"mm"
+        )
+        S_units, txt_units = StrojniSoucasti.profilyvlcnS(PLO_R_units)
+        @test isapprox(S_units, 200 - 4 * StrojniSoucasti.hrana("R2")[:S], atol=1e-3)
+        @test txt_units == "a*b - 4*Sr(R)"
+
+        PLO_R_zero = Dict(
+            :info => "PLO",
+            :a => 20u"mm",
+            :b => 20u"mm",
+            :R => 0u"mm"
+        )
+        S_zero, txt_zero = StrojniSoucasti.profilyvlcnS(PLO_R_zero)
+        @test isapprox(S_zero, 400, atol=1e-3)
+        @test txt_zero == "a²"
 
         S_OBD, txt_OBD = StrojniSoucasti.profilyvlcnS(OBD_02)
         expected_S_OBD = 30 * 12 - 4 * StrojniSoucasti.hrana("R2")[:S]

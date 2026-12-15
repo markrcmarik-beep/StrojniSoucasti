@@ -1,4 +1,4 @@
-# ver: 2026-12-10
+# ver: 2026-12-15
 ## Funkce: profilyvlcn()
 using Test
 using StrojniSoucasti
@@ -37,11 +37,13 @@ using Unitful
     )
     _4HR_01 = Dict(
         :info => "4HR",
-        :a => 20u"mm"
+        :a => 20u"mm",
+        :b => 20u"mm"
     )
     _4HR_02 = Dict(
         :info => "4HR",
         :a => 20u"mm",
+        :b => 20u"mm",
         :R => 3u"mm"
     )
     _6HR_01 = Dict(

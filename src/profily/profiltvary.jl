@@ -1,4 +1,4 @@
-# ver: 2026-07-16
+# ver: 2026-12-14
 ## Funkce: profiltvary()
 ## Autor: Martin
 #
@@ -36,13 +36,14 @@ function profiltvary(inputStr::AbstractString)
     # -----------------------------------------------------------
     parsers = [
         # -------------------------------------------------------
-        # PLO / OBD : PLO{a}x{b} , PLO{a}x{b}R{r} , OBD{a}x{b} , OBD{a}x{b}R{r}
+        # PLO / OBD / 4HR: {a}, {a}R{r}, {a}x{b}, {a}x{b}R{r}.
+        # Při chybějícím b platí b = a.
         # -------------------------------------------------------
         (
-            r"^(PLO|OBD)(\d+(?:\.\d+)?)X(\d+(?:\.\d+)?)(?:R(\d+(?:\.\d+)?))?$",
+            r"^(PLO|OBD|4HR)(\d+(?:\.\d+)?)(?:X(\d+(?:\.\d+)?))?(?:R(\d+(?:\.\d+)?))?$",
             function (m)
                 a = parse(Float64, m.captures[2])
-                b = parse(Float64, m.captures[3])
+                b = m.captures[3] === nothing ? a : parse(Float64, m.captures[3])
                 r = m.captures[4] === nothing ? nothing : parse(Float64, m.captures[4])
                 if r !== nothing
                     if r > min(a, b) / 2
@@ -55,11 +56,13 @@ function profiltvary(inputStr::AbstractString)
                 dims[:info] = m.captures[1]
                 dims[:a] = a * u"mm"
                 dims[:b] = b * u"mm"
+                dims[:standard] = "ČSN"
+                dims[:material] = nothing
                 return true
             end
         ),
         # -------------------------------------------------------
-        # KR : KR{D}
+        # KR : KR{D} , KR{D}/{d}
         # -------------------------------------------------------
         (
             r"^KR(\d+(?:\.\d+)?)$",
@@ -67,13 +70,12 @@ function profiltvary(inputStr::AbstractString)
                 D = parse(Float64, m.captures[1])
                 dims[:info] = "KR"
                 dims[:D] = D * u"mm"
-                #dims[:d] = 0 * u"mm" # d je nulové pro plný kruh
+                dims[:d] = 0 * u"mm" # d je nulové pro plný kruh
+                dims[:standard] = "ČSN"
+                dims[:material] = nothing
                 return true
             end
         ),
-        # -------------------------------------------------------
-        # KR : KR{D}/{d}
-        # -------------------------------------------------------
         (
             r"^KR(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)$",
             function (m)
@@ -85,6 +87,8 @@ function profiltvary(inputStr::AbstractString)
                 dims[:info] = "KR"
                 dims[:D] = D * u"mm"
                 dims[:d] = d * u"mm"
+                dims[:standard] = "ČSN"
+                dims[:material] = nothing
                 return true
             end
         ),
@@ -103,28 +107,8 @@ function profiltvary(inputStr::AbstractString)
                 dims[:D] = D * u"mm"
                 dims[:t] = t * u"mm"
                 dims[:d] = (D - 2t) * u"mm"
-                return true
-            end
-        ),
-        # -------------------------------------------------------
-        # 4HR : 4HR{a} , 4HR{a}R{r} , 4HR{a}x{a} , 4HR{a}x{a}R{r} , 4HR{a}x{b} , 4HR{a}x{b}R{r}
-        # -------------------------------------------------------
-        (
-            r"^4HR(\d+(?:\.\d+)?)(R(\d+(?:\.\d+)?))?$",
-            function (m)
-                a = parse(Float64, m.captures[1])
-                r = m.captures[3] === nothing ? nothing : parse(Float64, m.captures[3])
-                if r !== nothing
-                    if r > a / 2
-                        return false
-                    end
-                    dims[:R] = r * u"mm"
-                else
-                    dims[:R] = 0u"mm"
-                end
-                dims[:info] = "4HR"
-                dims[:a] = a * u"mm"
-                dims[:b] = a * u"mm"
+                dims[:standard] = "ČSN"
+                dims[:material] = nothing
                 return true
             end
         ),
@@ -140,6 +124,8 @@ function profiltvary(inputStr::AbstractString)
                 dims[:a] = s / sqrt(3) * u"mm" # Délka strany šestihranu
                 dims[:e] = s / sqrt(3)*2 * u"mm" # Vzdálenost mezi protilehlými vrcholy šestihranu
                 dims[:R] = 0u"mm"
+                dims[:standard] = "ČSN"
+                dims[:material] = nothing
                 return true
             end
         ),
@@ -195,6 +181,8 @@ function profiltvary(inputStr::AbstractString)
                     dims[:b] = A.b * u"mm"
                     dims[:t] = A.t * u"mm"
                     dims[:R] = A.R * u"mm"
+                    dims[:standard] = A.standard
+                    dims[:material] = A.material
                 else
                     if a <= 2t || b <= 2t
                         return false
@@ -208,6 +196,8 @@ function profiltvary(inputStr::AbstractString)
                     else
                         dims[:R] = 0u"mm"
                     end
+                    dims[:standard] = "ČSN"
+                    dims[:material] = nothing
                 end
                 return true
             end
@@ -239,6 +229,8 @@ function profiltvary(inputStr::AbstractString)
                     dims[:b] = A.b * u"mm"
                     dims[:t] = A.t * u"mm"
                     dims[:R] = A.R * u"mm"
+                    dims[:standard] = A.standard
+                    dims[:material] = A.material
                 else
                     if a <= 2t || b <= 2t
                         return false
@@ -252,6 +244,8 @@ function profiltvary(inputStr::AbstractString)
                     else
                         dims[:R] = 0u"mm"
                     end
+                    dims[:standard] = "ČSN"
+                    dims[:material] = nothing
                 end
                 return true
             end

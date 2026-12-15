@@ -1,4 +1,4 @@
-# ver: 2026-07-07
+# ver: 2026-12-15
 using Test
 using StrojniSoucasti
 
@@ -47,7 +47,8 @@ using StrojniSoucasti
 
     _4HR_01 = Dict(
         :info => "4HR",
-        :a => 20
+        :a => 20,
+        :b => 20
     )
 
     _4HR_02 = Dict(

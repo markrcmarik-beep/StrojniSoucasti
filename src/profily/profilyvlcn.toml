@@ -4,9 +4,15 @@ schema_version = "1.0.0"
 # "gt" ">" - znamená greater than („větší než“)
 # "ge" ">=" - znamená greater than or equal („větší nebo rovno“)
 
-[PLO]
-"S_(a,b)" = ["a * b"]
+[PLO_OBD_4HR]
+"S_(a)" = "a^2"
+"S_(a)_text" = "a²"
+"S_(a,b)" = "a * b"
 "S_(a,b)_text" = "a*b"
+"Jp_(a)" = "1/6*a^4"
+"Jp_(a)_text" = "1/6*a⁴"
+"Jt_(a)" = "0.1406*a^4"
+"Jt_(a)_text" = "0.1406*a⁴"
 "Jp_(a,b)" = "(a*b)*(a^2 + b^2)/12"
 "Jp_(a,b)_text" = "a*b*(a^2 + b^2)/12"
 "Jt_(a,b)_(a<=b)" = "(a*b^3/3)*(1 - 0.63*a/b + 0.052*(a/b)^5)"
@@ -14,20 +20,9 @@ schema_version = "1.0.0"
 "Jt_(a,b)_(a>b)" = "(b*a^3/3)*(1 - 0.63*b/a + 0.052*(b/a)^5)"
 "Jt_(a,b)_(a>b)_text" = "b*a³/3*(1 - 0.63*b/a + 0.052*(b/a)^5)"
 
-"S_(a,b,R)" = ["a * b - 4 * Sr_R"]
-"S_(a,b,R)_text" = "a*b - 4*Sr(R)"
-
-[OBD]
-"S_(a,b)" = ["a * b"]
-"S_(a,b)_text" = "a*b"
-"Jp_(a,b)" = "(a*b)*(a^2 + b^2)/12"
-"Jp_(a,b)_text" = "a*b*(a^2 + b^2)/12"
-"Jt_(a,b)_(a<=b)" = "(a*b^3/3)*(1 - 0.63*a/b + 0.052*(a/b)^5)"
-"Jt_(a,b)_(a<=b)_text" = "a*b³/3*(1 - 0.63*a/b + 0.052*(a/b)^5)"
-"Jt_(a,b)_(a>b)" = "(b*a^3/3)*(1 - 0.63*b/a + 0.052*(b/a)^5)"
-"Jt_(a,b)_(a>b)_text" = "b*a³/3*(1 - 0.63*b/a + 0.052*(b/a)^5)"
-
-"S_(a,b,R)" = ["a * b - 4 * Sr_R"]
+"S_(a,R)" = "a^2 - 4 * Sr_R"
+"S_(a,R)_text" = "a² - 4*Sr(R)"
+"S_(a,b,R)" = "a * b - 4 * Sr_R"
 "S_(a,b,R)_text" = "a*b - 4*Sr(R)"
 
 [KR]
@@ -52,27 +47,6 @@ schema_version = "1.0.0"
 "Jp_(D,d)_text" = "π/32*(D⁴ - d⁴)"
 "Jt_(D,d)" = "pi/32*(D^4 - d^4)"
 "Jt_(D,d)_text" = "π/32*(D⁴ - d⁴)"
-
-[4HR]
-"S_(a)" = ["a^2"]
-"S_(a)_text" = "a²"
-"S_(a,b)" = ["a * b"]
-"S_(a,b)_text" = "a*b"
-"Jp_(a)" = "1/6*a^4"
-"Jp_(a)_text" = "1/6*a⁴"
-"Jt_(a)" = "0.1406*a^4"
-"Jt_(a)_text" = "0.1406*a⁴"
-"Jp_(a,b)" = "(a*b)*(a^2 + b^2)/12"
-"Jp_(a,b)_text" = "a*b*(a^2 + b^2)/12"
-"Jt_(a,b)_(a<=b)" = "(a*b^3/3)*(1 - 0.63*a/b + 0.052*(a/b)^5)"
-"Jt_(a,b)_(a<=b)_text" = "a*b³/3*(1 - 0.63*a/b + 0.052*(a/b)^5)"
-"Jt_(a,b)_(a>b)" = "(b*a^3/3)*(1 - 0.63*b/a + 0.052*(b/a)^5)"
-"Jt_(a,b)_(a>b)_text" = "b*a³/3*(1 - 0.63*b/a + 0.052*(b/a)^5)"
-
-"S_(a,R)" = ["a^2 - 4 * Sr_R"]
-"S_(a,R)_text" = "a² - 4*Sr(R)"
-"S_(a,b,R)" = ["a * b - 4 * Sr_R"]
-"S_(a,b,R)_text" = "a*b - 4*Sr(R)"
 
 [6HR]
 "S_(s)" = ["sqrt(3) * s^2 / 2"]
