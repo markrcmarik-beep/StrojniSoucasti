@@ -1,42 +1,26 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Vypocet kvadratickeho momentu Ix, Iy pro ruzne tvary dle zkratky oznaceni.
-# ver: 2026-07-11
-## Funkce: profilyvlcnI()
+## ver: 2026-12-15
+# Funkce: profilyvlcnI()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
-# balicek/src/profily/profilyvlcnI.jl
-#
-## Vzor:
-## vystupni_promenne = profilyvlcnI(vstupni_promenne)
-## Vstupní proměnné:
-# tvar1 - slovník (Dict) s informacemi o tvaru, např.:
-#    Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm")
-#    Dict("info" => "KR", "D" => 20u"mm")
-#    Dict("info" => "TRKR", "D" => 20u"mm", "d" => 10u"mm")
-#    Dict("info" => "4HR", "a" => 20u"mm")
-#    Dict("info" => "6HR", "s" => 20u"mm")
-#    Dict("info" => "TR4HR", "a" => 20u"mm", "b" => 10u"mm", "t" => 4u"mm")
-# velicina - hledaná veličina: 
-#    :Ix - Kvadratický moment průřezu [mm⁴]
-#    :Iy - Kvadratický moment průřezu [mm⁴]
-#    :Ixy - Kvadratický moment průřezu [mm⁴]
-## Výstupní proměnné:
-# vystupni_promenne - Struktura (Dict) s rozměry profilu a
-#   případně i s vypočtenými vlastnostmi. V tomto případě Ix, Iy, Ixy.
-## Použité balíčky:
-#
+# StrojniSoucasti/src/profily/profilyvlcnI.jl
+## Použité balíčky
+# TOML
 ## Použité uživatelské funkce:
-#
-## Příklad:
-#
+# StrojniSoucasti.vyhodnot_vyraz(), StrojniSoucasti.profilyI4natoceni(),
+# StrojniSoucasti.profilyIxy4natoceni(), StrojniSoucasti.profilyIminmax()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+using TOML
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcnI.md"), String))
+"""
 function profilyvlcnI(tvar1::Dict, velicina::Symbol = :Ix, natoceni=0)
     info = tvar1[:info] # Ziskani informace o tvaru
+    velicina in (:Ix, :Iy, :I, :Ixy, :Imin, :Imax) ||
+        error("Nepodporovana velicina: $velicina pro tvar $info")
+
     getv(k) = haskey(tvar1, k) ? tvar1[k] : missing # Vrati hodnotu nebo missing
     to_num(v, name::Symbol) = begin
         v === missing && error("Chybi parametr: $name")
@@ -44,148 +28,72 @@ function profilyvlcnI(tvar1::Dict, velicina::Symbol = :Ix, natoceni=0)
         v / oneunit(v)
     end
     getn(k::Symbol) = to_num(getv(k), k)
+    data = Dict{Symbol,Any}(:pi => pi)
+    section = string(info)
+    formula_key = nothing
     angle = mod(natoceni, 2*pi) # Normalizace natočení do rozsahu [0, 2π)
     isrot(x, y) = isapprox(x, y; atol=1e-12, rtol=0.0) # Porovnani natočení s tolerancí
+    on_principal_axis = isrot(angle, 0) || isrot(angle, pi/2) ||
+        isrot(angle, pi) || isrot(angle, 3*pi/2)
     # -----------------------------------------------------------
-    # Plocha tyc nebo obdelnik
-    if info in Set(["PLO", "OBD"])
-        if velicina == :Ixy
-            if isrot(angle, 0) || isrot(angle, pi/2) || isrot(angle, pi) || isrot(angle, 3*pi/2)
-                return 0, "0"
+    # Plocha tyc, obdelnik, ctyrhranna tyc
+    if info in ("PLO", "OBD", "4HR")
+        section = "PLO_OBD_4HR"
+        data[:a], data[:b] = getn(:a), getn(:b)
+        if velicina in (:Ix, :Iy)
+            suffix = data[:a] == data[:b] ? "(a)" : "(a,b)"
+            formula_key = "$(velicina)_$suffix"
+        elseif velicina == :Ixy
+            if on_principal_axis
+                formula_key = "Ixy_(0)"
             else
                 Ix = profilyvlcnI(tvar1, :Ix)[1]
                 Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                Ixy, Ixy_str = profilyIxy4natoceni(Ix, Iy, Ixy, angle, true)
-                return Ixy, Ixy_str
+                Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
+                Ixy, Ixy_text = profilyIxy4natoceni(Ix, Iy, Ixy, angle, true)
+                return Ixy, Ixy_text
             end
-        elseif velicina == :Ix
-            a, b = getn(:a), getn(:b)
-            return a*b^3/12, "a*b^3/12"
-        elseif velicina == :Iy
-            a, b = getn(:a), getn(:b)
-            return b*a^3/12, "b*a^3/12"
         elseif velicina == :I
             if isrot(angle, 0) || isrot(angle, pi)
-                I, I_str = profilyvlcnI(tvar1, :Ix)
+                I, I_text = profilyvlcnI(tvar1, :Ix)
+                return I, I_text
             elseif isrot(angle, pi/2) || isrot(angle, 3*pi/2)
-                I, I_str = profilyvlcnI(tvar1, :Iy)
-            else
-                Ix = profilyvlcnI(tvar1, :Ix)[1]
-                Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                I, I_str = profilyI4natoceni(Ix, Iy, Ixy, angle, true)
+                I, I_text = profilyvlcnI(tvar1, :Iy)
+                return I, I_text
             end
-            return I, I_str
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
+            Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
+            I, I_text = profilyI4natoceni(Ix, Iy, Ixy, angle, true)
+            return I, I_text
         elseif velicina == :Imin
             Ix = profilyvlcnI(tvar1, :Ix)[1]
             Iy = profilyvlcnI(tvar1, :Iy)[1]
-            Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-            Imin, _, Imin_str, _ = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imin, Imin_str
+            Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
+            Imin, _, Imin_text, _ = profilyIminmax(Ix, Iy, Ixy, true)
+            return Imin, Imin_text
         elseif velicina == :Imax
-            Ix = profilyvlcnI(tvar1, :Ix, 0)[1]
-            Iy = profilyvlcnI(tvar1, :Iy, 0)[1]
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
             Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
-            _, Imax, _, Imax_str = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imax, Imax_str
-            #return (Ix + Iy)/2 + sqrt( ((Ix - Iy)/2)^2 + Ixy^2 ), "(Ix + Iy)/2 + sqrt( ((Ix - Iy)/2)^2 + Ixy^2 )"
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
+            _, Imax, _, Imax_text = profilyIminmax(Ix, Iy, Ixy, true)
+            return Imax, Imax_text
         end
     # -----------------------------------------------------------
-    # Kruhova tyc
-    elseif info == "KR"
-        if velicina == :Ixy
-            return 0, "0"
-        elseif velicina == :Ix || velicina == :Iy || velicina == :I
-            getv(:d) === missing ? d = 0 : d = getn(:d)
-            D = getn(:D)
+    # Kruhova tyc, trubka kruhova
+    elseif info in ("KR", "TRKR")
+        section = "KR_TRKR"
+        data[:D] = getn(:D)
+        d = getv(:d) === missing ? 0 : getn(:d)
+        d != 0 && (data[:d] = d)
+        if velicina in (:Ix, :Iy, :I, :Imax, :Imin)
             if d == 0
-                return pi/64*D^4, "pi/64*D^4"
-            else
-                return pi/64*(D^4 - d^4), "pi/64*(D^4 - d^4)"
+                formula_key = "I_(D)"
+            elseif d > 0
+                formula_key = "I_(D,d)"
             end
-        elseif velicina == :Imin || velicina == :Imax
-            getv(:d) === missing ? d = 0 : d = getn(:d)
-            D = getn(:D)
-            if d == 0
-                return pi/64*D^4, "pi/64*D^4"
-            else
-                return pi/64*(D^4 - d^4), "pi/64*(D^4 - d^4)"
-            end
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
-        end
-    # -----------------------------------------------------------
-    # Trubka kruhova
-    elseif info == "TRKR"
-        if velicina == :Ixy
-            return 0, "0"
-        elseif velicina == :Ix || velicina == :Iy || velicina == :I
-            D, d = getn(:D), getn(:d)
-            return pi/64*(D^4 - d^4), "pi/64*(D^4 - d^4)"
-        elseif velicina == :Imin || velicina == :Imax
-            D, d = getn(:D), getn(:d)
-            return pi/64*(D^4 - d^4), "pi/64*(D^4 - d^4)"
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
-        end
-    # -----------------------------------------------------------
-    # Ctyrhranna tyc
-    elseif info == "4HR"
-        if velicina == :Ixy
-            if isrot(angle, 0) || isrot(angle, pi/2) || isrot(angle, pi) || isrot(angle, 3*pi/2)
-                return 0, "0"
-            else
-                Ix = profilyvlcnI(tvar1, :Ix)[1]
-                Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                Ixy, Ixy_str = profilyIxy4natoceni(Ix, Iy, Ixy, angle, true)
-                return Ixy, Ixy_str
-            end
-        elseif velicina == :Ix
-            if getv(:b) === missing
-                a = getn(:a)
-                return a^4/12, "a^4/12"
-            else
-                a, b = getn(:a), getn(:b)
-                return a*b^3/12, "a*b^3/12"
-            end
-        elseif velicina == :Iy
-            if getv(:b) === missing
-                a = getn(:a)
-                return a^4/12, "a^4/12"
-            else
-                a, b = getn(:a), getn(:b)
-                return b*a^3/12, "b*a^3/12"
-            end
-        elseif velicina == :I
-            if isrot(angle, 0) || isrot(angle, pi)
-                I, I_str = profilyvlcnI(tvar1, :Ix)
-            elseif isrot(angle, pi/2) || isrot(angle, 3*pi/2)
-                I, I_str = profilyvlcnI(tvar1, :Iy)
-            else
-                Ix = profilyvlcnI(tvar1, :Ix)[1]
-                Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                I, I_str = profilyI4natoceni(Ix, Iy, Ixy, angle, true)
-            end
-            return I, I_str
-        elseif velicina == :Imin
-            Ix = profilyvlcnI(tvar1, :Ix, 0)[1]
-            Iy = profilyvlcnI(tvar1, :Iy, 0)[1]
-            Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
-            Imin, _, Imin_str, _ = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imin, Imin_str
-        elseif velicina == :Imax
-            Ix = profilyvlcnI(tvar1, :Ix, 0)[1]
-            Iy = profilyvlcnI(tvar1, :Iy, 0)[1]
-            Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
-            _, Imax, _, Imax_str = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imax, Imax_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
+        elseif velicina == :Ixy
+            formula_key = "Ixy_(0)"
         end
     # -----------------------------------------------------------
     # 6HR - Sestihranna tyc (0rad lezi na plose)
@@ -194,104 +102,108 @@ function profilyvlcnI(tvar1::Dict, velicina::Symbol = :Ix, natoceni=0)
         # Regularni sestihran ma v tezisti izotropni matici setrvacnosti:
         # Ix = Iy a Ixy = 0 pro libovolne natoceni.
         # I_hex = 5*sqrt(3)/144*s^4
-        if velicina == :Ixy
-            if isrot(angle, 0) || isrot(angle, 30*pi/180) || isrot(angle, 60*pi/180) || 
-                isrot(angle, 90*pi/180) || isrot(angle, 120*pi/180) || isrot(angle, 150*pi/180) ||
-                isrot(angle, 180*pi/180) || isrot(angle, 210*pi/180) || isrot(angle, 240*pi/180) || 
-                isrot(angle, 270*pi/180) || isrot(angle, 300*pi/180) || isrot(angle, 330*pi/180)
-                return 0, "0"
+        data[:s] = getn(:s)
+        if velicina in (:Ix, :Iy)
+            formula_key = "I_(s)"
+        elseif velicina == :Ixy
+            if isrot(angle, 0) || isrot(angle, pi/6) || isrot(angle, pi/3) ||
+                isrot(angle, pi/2) || isrot(angle, 2*pi/3) || isrot(angle, 5*pi/6) ||
+                isrot(angle, pi) || isrot(angle, 7*pi/6) || isrot(angle, 4*pi/3) ||
+                isrot(angle, 3*pi/2) || isrot(angle, 5*pi/3) || isrot(angle, 11*pi/6)
+                formula_key = "Ixy_(0)"
             else
                 Ix = profilyvlcnI(tvar1, :Ix)[1]
                 Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                Ixy, Ixy_str = profilyIxy4natoceni(Ix, Iy, Ixy, angle, true)
-                return Ixy, Ixy_str
+                Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
+                return profilyIxy4natoceni(Ix, Iy, Ixy, angle, true)
             end
-        elseif velicina == :Ix
-            s = getn(:s) # Strana šestihranu
-            return 5*sqrt(3)/144*s^4, "5*sqrt(3)/144*s^4"
-        elseif velicina == :Iy
-            s = getn(:s) # Strana šestihranu
-            return 5*sqrt(3)/144*s^4, "5*sqrt(3)/144*s^4"
         elseif velicina == :I
-            if isrot(angle, 0) || isrot(angle, 60*pi/180) || isrot(angle, 120*pi/180) || 
-                isrot(angle, 180*pi/180) || isrot(angle, 240*pi/180) || isrot(angle, 300*pi/180)
-                I, I_str = profilyvlcnI(tvar1, :Ix)
-            elseif isrot(angle, 30*pi/180) || isrot(angle, 90*pi/6) || isrot(angle, 150*pi/180) || 
-                isrot(angle, 210*pi/180) || isrot(angle, 270*pi/180) || isrot(angle, 330*pi/180)
-                I, I_str = profilyvlcnI(tvar1, :Iy)
-            else
-                Ix = profilyvlcnI(tvar1, :Ix)[1]
-                Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                I, I_str = profilyI4natoceni(Ix, Iy, Ixy, angle, true)
+            if isrot(angle, 0) || isrot(angle, pi/3) || isrot(angle, 2*pi/3) ||
+                isrot(angle, pi) || isrot(angle, 4*pi/3) || isrot(angle, 5*pi/3)
+                return profilyvlcnI(tvar1, :Ix)
+            elseif isrot(angle, pi/6) || isrot(angle, pi/2) || isrot(angle, 5*pi/6) ||
+                isrot(angle, 7*pi/6) || isrot(angle, 3*pi/2) || isrot(angle, 11*pi/6)
+                return profilyvlcnI(tvar1, :Iy)
             end
-            return I, I_str
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
+            Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
+            return profilyI4natoceni(Ix, Iy, Ixy, angle, true)
         elseif velicina == :Imin
-            Ix = profilyvlcnI(tvar1, :Ix, 0)[1]
-            Iy = profilyvlcnI(tvar1, :Iy, 0)[1]
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
             Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
-            Imin, _, Imin_str, _ = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imin, Imin_str
+            Imin, _, Imin_text, _ = profilyIminmax(Ix, Iy, Ixy, true)
+            return Imin, Imin_text
         elseif velicina == :Imax
-            Ix = profilyvlcnI(tvar1, :Ix, 0)[1]
-            Iy = profilyvlcnI(tvar1, :Iy, 0)[1]
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
             Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
-            _, Imax, _, Imax_str = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imax, Imax_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
+            _, Imax, _, Imax_text = profilyIminmax(Ix, Iy, Ixy, true)
+            return Imax, Imax_text
         end
     # -----------------------------------------------------------
     # TR4HR - Trubka ctyrhranna
     elseif info == "TR4HR"
-        if velicina == :Ixy
-            if isrot(angle, 0) || isrot(angle, pi/2) || isrot(angle, pi) || isrot(angle, 3*pi/2)
-                return 0, "0"
+        data[:a], data[:b], data[:t] = getn(:a), getn(:b), getn(:t)
+
+        if velicina == :Ix
+            formula_key = "Ix_(a,b,t)"
+        elseif velicina == :Iy
+            formula_key = "Iy_(a,b,t)"
+        elseif velicina == :Ixy
+            if on_principal_axis
+                formula_key = "Ixy_(0)"
             else
                 Ix = profilyvlcnI(tvar1, :Ix)[1]
                 Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                Ixy, Ixy_str = profilyIxy4natoceni(Ix, Iy, Ixy, angle, true)
-                return Ixy, Ixy_str
+                Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
+                return profilyIxy4natoceni(Ix, Iy, Ixy, angle, true)
             end
-        elseif velicina == :Ix
-            a, b, t = getn(:a), getn(:b), getn(:t)
-            return (a*b^3 - (a-2t)*(b-2t)^3) / 12, "(a*b^3/12)-((a-2t)*(b-2t)^3/12)"
-        elseif velicina == :Iy
-            a, b, t = getn(:a), getn(:b), getn(:t)
-            return (b*a^3 - (b-2t)*(a-2t)^3) / 12, "(b*a^3/12)-((b-2t)*(a-2t)^3/12)"
         elseif velicina == :I
             if isrot(angle, 0) || isrot(angle, pi)
-                I, I_str = profilyvlcnI(tvar1, :Ix)
+                return profilyvlcnI(tvar1, :Ix)
             elseif isrot(angle, pi/2) || isrot(angle, 3*pi/2)
-                I, I_str = profilyvlcnI(tvar1, :Iy)
-            else
-                Ix = profilyvlcnI(tvar1, :Ix)[1]
-                Iy = profilyvlcnI(tvar1, :Iy)[1]
-                Ixy = profilyvlcnI(tvar1, :Ixy)[1]
-                I, I_str = profilyI4natoceni(Ix, Iy, Ixy, angle, true)
+                return profilyvlcnI(tvar1, :Iy)
             end
-            return I, I_str
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
+            Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
+            return profilyI4natoceni(Ix, Iy, Ixy, angle, true)
         elseif velicina == :Imin
-            Ix = profilyvlcnI(tvar1, :Ix, 0)[1]
-            Iy = profilyvlcnI(tvar1, :Iy, 0)[1]
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
             Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
-            Imin, _, Imin_str, _ = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imin, Imin_str
-        elseif velicina == :Imax
-            Ix = profilyvlcnI(tvar1, :Ix, 0)[1]
-            Iy = profilyvlcnI(tvar1, :Iy, 0)[1]
+            Imin, _, Imin_text, _ = profilyIminmax(Ix, Iy, Ixy, true)
+            return Imin, Imin_text
+        else # :Imax
+            Ix = profilyvlcnI(tvar1, :Ix)[1]
+            Iy = profilyvlcnI(tvar1, :Iy)[1]
             Ixy = profilyvlcnI(tvar1, :Ixy, 0)[1]
-            _, Imax, _, Imax_str = profilyIminmax(Ix, Iy, Ixy, true)
-            return Imax, Imax_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
+            _, Imax, _, Imax_text = profilyIminmax(Ix, Iy, Ixy, true)
+            return Imax, Imax_text
         end
     # -----------------------------------------------------------
     # Neznamy tvar
     else
         error("Neznamy tvar: $info pro velicinu $velicina")
     end
-    error("Nepodporovana velicina: $velicina pro tvar $info")
+    formula_key isa AbstractString ||
+        error("Nepodporovana velicina: $velicina pro tvar $info")
+    profily_vzorce = TOML.parsefile(joinpath(
+        StrojniSoucasti.cesta_profily,
+        "profilyvlcn.toml",
+    ))
+    vzorec_tvaru = get(profily_vzorce, section, nothing)
+    vzorec_tvaru isa AbstractDict ||
+        error("V profilyvlcn.toml chybí sekce [$section].")
+
+    formula = get(vzorec_tvaru, formula_key, nothing)
+    formula isa AbstractString ||
+        error("V profilyvlcn.toml chybí vzorec $formula_key v sekci [$section].")
+    formula_text = get(vzorec_tvaru, "$(formula_key)_text", nothing)
+    formula_text isa AbstractString ||
+        error("V profilyvlcn.toml chybí text vzorce $(formula_key)_text v sekci [$section].")
+    I = StrojniSoucasti.vyhodnot_vyraz(String(formula), data)
+    return I, String(formula_text)
 end

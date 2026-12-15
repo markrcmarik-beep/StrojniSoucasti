@@ -30,7 +30,8 @@ using StrojniSoucasti
 
     _4HR_01 = Dict(
         :info => "4HR",
-        :a => 20
+        :a => 20,
+        :b => 20
     )
 
     _6HR_01 = Dict(

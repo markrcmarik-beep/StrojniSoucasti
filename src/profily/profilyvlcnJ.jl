@@ -53,24 +53,12 @@ function profilyvlcnJ(tvar1::Dict, velicina::Symbol = :Jt)
             end
         end
     # -----------------------------------------------------------
-    # Kruhová tyč
-    elseif info == "KR"
+    # Kruhová tyč, Trubka kruhová
+    elseif info in ("KR", "TRKR")
+        section = "KR_TRKR"
         data[:D] = getn(:D)
         d = getv(:d) === missing ? 0 : getn(:d)
         if d == 0
-            section = "KR"
-            formula_key *= "_(D)"
-        else
-            data[:d] = d
-            formula_key *= "_(D,d)"
-        end
-    # -----------------------------------------------------------
-    # Trubka kruhová
-    elseif info == "TRKR"
-        data[:D] = getn(:D)
-        d = getn(:d)
-        if d == 0
-            section = "KR"
             formula_key *= "_(D)"
         else
             data[:d] = d

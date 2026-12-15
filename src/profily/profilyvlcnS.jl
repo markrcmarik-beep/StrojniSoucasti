@@ -1,4 +1,4 @@
-## ver: 2026-12-14
+## ver: 2026-12-15
 # Funkce: profilyvlcnS()
 ## Autor: Martin
 #
@@ -52,23 +52,12 @@ function profilyvlcnS(tvar1::Dict, velicina::Symbol = :S)
             end
         end
     # -----------------------------------------------------------
-    # Kruhová ty
-    elseif info == "KR"
+    # Kruhová tyč, Trubka kruhová
+    elseif info in ("KR", "TRKR")
+        section = "KR_TRKR"
         data[:D] = getn(:D)
         d = getv(:d) === missing ? 0 : getn(:d)
         if d == 0
-            formula_key = "S_(D)"
-        else
-            data[:d] = d
-            formula_key = "S_(D,d)"
-        end
-    # -----------------------------------------------------------
-    # Trubka kruhová
-    elseif info == "TRKR"
-        data[:D] = getn(:D)
-        d = getn(:d)
-        if d == 0
-            section = "KR"
             formula_key = "S_(D)"
         else
             data[:d] = d

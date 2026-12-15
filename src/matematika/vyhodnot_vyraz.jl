@@ -1,4 +1,4 @@
-# ver: 2026-12-05
+# ver: 2026-12-15
 ## Funkce: vyhodnot_vyraz()
 ## Autor: Martin
 #
@@ -81,6 +81,9 @@ function vyhodnot_vyraz(vyraz_str::String, data::AbstractDict)
 
                 elseif op === :abs
                     return abs(eval_expr(x.args[2]))
+
+                elseif op === :mod
+                    return mod(eval_expr(x.args[2]), eval_expr(x.args[3]))
 
                 elseif op === :log
                     return log(eval_expr(x.args[2]))
