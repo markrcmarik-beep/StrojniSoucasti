@@ -1,4 +1,4 @@
-# ver: 2026-07-11
+# ver: 2026-12-16
 using Test
 using StrojniSoucasti
 
@@ -24,11 +24,17 @@ using StrojniSoucasti
     end
 
     @testset "4HR" begin
+        # Square without an explicit b dimension
+        tvar_sq_default = Dict(:info => "4HR", :a => 20, :b => 0)
+        rmax_sq_default, rmax_sq_default_str = StrojniSoucasti.profilyvlcnrmax(tvar_sq_default)
+        @test rmax_sq_default ≈ 20 / 2 * sqrt(2)
+        @test rmax_sq_default_str == "a/2 * sqrt(2)"
+
         # Square
         tvar_sq = Dict(:info => "4HR", :a => 20, :b => 20)
         rmax_sq, rmax_sq_str = StrojniSoucasti.profilyvlcnrmax(tvar_sq)
         @test rmax_sq ≈ sqrt(20^2 + 20^2) / 2
-        @test rmax_sq_str == "sqrt(a^2 + b^2)/2"
+        @test rmax_sq_str == "a/2 * sqrt(2)"
 
         # Rectangle
         tvar_rect = Dict(:info => "4HR", :a => 30, :b => 20)

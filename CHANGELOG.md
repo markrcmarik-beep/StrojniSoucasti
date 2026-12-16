@@ -12,6 +12,9 @@ Přehled změn balíčku `StrojniSoucasti` podle verzí zaznamenaných v histori
     Načítá vzorce pro dovolené napětí z databáze materiálů podle zadaného druhu (tabulky) materiálu a způsobu namáhání z databáze v souboru .toml.
 - funkce `gammaM` přejmenována na `bezpecnostgammaM`.
 - funkce `bezpecnostgammaM` nyní podporuje kombinované zatížení a namáhání.
+- funkce `profilytvar` nyní podporuje výpočet profilů volných tvarů ("PLO", "OBD", "4HR", "KR", "TRKR", "6HR", "TR4HR").
+- funkce `profilytvar` nyní podporuje výpočet profilů tabulkových tvarů ("TR4HR", "I", "IPE") nutno ještě opravit.
+- přidán soubor profilyvlcn.toml s daty (vzorci výpočtu) profilů volných tvarů. Pro funkce `profilyvlcnS.jl`, `profilyvlcnJ.jl`, `profilyvlcnJ.jl`, `profilyvlcnS.jl`, `profilyvlcneo.jl`, `profilyvlcnWk.jl`, `profilyvlcnWo.jl`.
 
 ## [0.1.25] - 2026-11-06
 
