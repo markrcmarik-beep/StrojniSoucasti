@@ -7,7 +7,7 @@
 ## Použité balíčky
 # Unitful
 ## Použité uživatelské funkce:
-# profiltvary, profilyvlcn
+# profiltvary, profilyvlcn, polygon2A,
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -276,7 +276,7 @@ function profil_standart(dims, prof01, body01, inputStr, args, natoceni)
             if hasproperty(prof01, :S) && prof01.S !== nothing
                 S = prof01.S * u"mm^2" # plocha průřezu [mm^2]
             else
-                S = StrojniSoucasti.polygon2plocha(body01) # plocha průřezu [mm^2] (výpočet z polygonu obrysu profilu)
+                S = StrojniSoucasti.polygon2A(body01) # plocha průřezu [mm^2] (výpočet z polygonu obrysu profilu)
                 if S !== nothing
                     S = S * u"mm^2" # převod na jednotky mm^2
                 else

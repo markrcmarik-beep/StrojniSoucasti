@@ -1,4 +1,4 @@
-# ver: 2026-11-21
+# ver: 2026-12-18
 # skript pro sestavení dokumentace balíčku pomocí Documenter.jl
 using Documenter
 using StrojniSoucasti
@@ -8,20 +8,51 @@ makedocs(
     modules = [StrojniSoucasti],
     pages = [
         "Uvod" => "index.md",
+        "StrojniSoucasti" => "StrojniSoucasti.md",
+        "Pouziti balicku" => "pouziti.md",
+        "API" => "api.md",
         # body
         # materialy
-        "Dovolene napeti" => "materialy/dovoleneNapeti.md",
-        "Bezpecnostni faktor gammaM" => "materialy/gammaM.md",
-        "Materialy" => "materialy/materialy.md",
+        "Materialy" => [
+            "Prehled" => "materialy/materialy.md",
+            "Dovolene napeti" => "materialy/dovoleneNapeti.md",
+            "Bezpecnostni faktor gammaM" => "materialy/bezpecnostgammaM.md",
+            "Materialy DIN" => "materialy/materialyDIN.md",
+            "Materialy CSN" => "materialy/materialyCSN.md",
+            "Materialy EN" => "materialy/materialyEN.md",
+            "Materialy ISO" => "materialy/materialyISO.md",
+            "Obecne materialy" => "materialy/materialyObecne.md",
+            "Nacteni databaze materialu" => "materialy/_materialyNactiDB.md",
+        ],
         # namahani
         # profily
-        "Profily" => "profily/profily.md",
-        "Profiltvary" => "profily/profiltvary.md",
+        "Profily" => [
+            "Prehled" => "profily/profily.md",
+            "Profily - definice tvaru" => "profily/profiltvary.md",
+            "Profily - obecny vypocet" => "profily/profilyvlcn.md",
+            "Plocha" => "profily/profilyvlcnS.md",
+            "Kvadraticky moment" => "profily/profilyvlcnI.md",
+            "Polomery setrvacnosti" => "profily/profilyvlcnixy.md",
+            "Deviazni kvadraticky moment pri natoceni" => "profily/profilyIxy4natoceni.md",
+            "Kvadraticky moment pri natoceni" => "profily/profilyI4natoceni.md",
+            "Polarni a torzni moment" => "profily/profilyvlcnJ.md",
+            "Vzdalenost krajniho vlakna" => "profily/profilyvlcneo.md",
+            "Prurezovy modul v ohybu" => "profily/profilyvlcnWo.md",
+            "Prurezovy modul v krutu" => "profily/profilyvlcnWk.md",
+            "Hrana" => "profily/hrana.md",
+            "Metriky obecneho polygonu" => "profily/polygon_metrics.md",
+            "Plocha obecneho polygonu" => "profily/polygon2A.md",
+            "Vzdalenost krajniho vlakna obecneho polygonu" => "profily/polygon2eonatoceni.md",
+            "Prurezovy modul v ohybu obecneho polygonu" => "profily/polygon2prurezovymodulohyb.md",
+            "Kvadraticke momenty obecneho polygonu" => "profily/polygon2kvadratickymoment.md",
+            "Teziste obecneho polygonu" => "profily/polygon2T.md",
+        ],
+        "Matematicke vypocty" => [
+            "Vyhodnoceni vyrazu" => "matematika/vyhodnot_vyraz.md",
+        ],
         # tolerance
         "Tolerance" => "tolerance/tolerance.md",
         # zavity
         "Zavity" => "spojovacimaterial/zavity.md",
-        "Pouziti balicku" => "pouziti.md",
-        "API" => "api.md"
     ],
 )

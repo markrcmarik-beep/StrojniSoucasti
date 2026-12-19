@@ -1,6 +1,6 @@
-﻿# ver: 2026-12-02
+﻿# ver: 2026-12-18
 using Test
-    # body
+    ## --body--
     include("body_test/bdu2b_test.jl")
     include("body_test/burub2body_test.jl")
     include("body_test/bux2b_test.jl")
@@ -13,7 +13,7 @@ using Test
     ## --matematika--
     include("matematika_test/parse_numeric_smart_test.jl")
     include("matematika_test/vyhodnot_vyraz_test.jl")
-    # materialy
+    ## --materialy--
     include("materialy_test/_materialyNactiDB_test.jl")
     include("materialy_test/dovoleneNapeti_test.jl")
     include("materialy_test/bezpecnostgammaM_test.jl")
@@ -24,7 +24,7 @@ using Test
     include("materialy_test/materialyEN_test.jl")
     include("materialy_test/materialyISO_test.jl")
     include("materialy_test/mezUnavy_test.jl")
-    # namahani
+    ## --namahani--
     include("namahani_test/namahanitah_test.jl")
     include("namahani_test/namahanitlak_test.jl")
     include("namahani_test/namahanikrut_test.jl")
@@ -32,7 +32,7 @@ using Test
     include("namahani_test/namahaniohyb_test.jl")
     include("namahani_test/namahaniotl_test.jl")
     include("namahani_test/namahanikombinovane_test.jl")
-    # profily
+    ## --profily--
     include("profily_test/profily_test.jl")
     include("profily_test/profil_text_lines_test.jl")
     include("profily_test/profiltvary_test.jl")
@@ -54,20 +54,22 @@ using Test
     include("profily_test/profilyvlcnrmax_test.jl")
     include("profily_test/profilyvlcnixy_test.jl")
     include("profily_test/hrana_test.jl")
-    include("profily_test/polygon2plocha_test.jl")
+    include("profily_test/polygon2A_test.jl")
     include("profily_test/polygon2kvadratickymoment_test.jl")
+    include("profily_test/polygon2T_test.jl")
     include("profily_test/polygon2polarnimoment_test.jl")
     include("profily_test/polygon_metrics_test.jl")
     include("profily_test/polygon2eonatoceni_test.jl")
+    include("profily_test/polygon2prurezovymodulohyb_test.jl")
     include("profily_test/polygon2prurezovymodulkrut_test.jl")
-    # tolerance
+    ## --tolerance--
     include("tolerance_test/tolerance_test.jl")
     include("tolerance_test/toleranceISOlicovani_test.jl")
     include("tolerance_test/toleranceISOulozeni_test.jl")
-    # spojovacimaterial
+    ## --spojovacimaterial--
     include("spojovacimaterial_test/zavity_test.jl")
 
-    # strojni soucasti
+    ## --strojni soucasti--
     include("hridel_test.jl")
     include("ulozvypis_test.jl")
 

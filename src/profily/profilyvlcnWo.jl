@@ -1,4 +1,4 @@
-﻿## ver: 2026-12-15
+## ver: 2026-12-17
 # Funkce: profilyvlcnWo()
 ## Autor: Martin
 #
@@ -7,16 +7,20 @@
 ## Použité balíčky
 # TOML
 ## Použité uživatelské funkce:
-# StrojniSoucasti.vyhodnot_vyraz()
+# StrojniSoucasti.vyhodnot_vyraz(), StrojniSoucasti.profilyvlcnI(),
+# StrojniSoucasti.profilyvlcneo()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+using TOML
 """
 $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcnWo.md"), String))
 """
 function profilyvlcnWo(tvar1::Dict, velicina::Symbol = :Wo, natoceni=0)
     info = tvar1[:info] # Získání informace o tvaru
-    # Pomocné funkce na čtení parametrů
+    velicina in (:Wx, :Wy, :Wo) ||
+        error("Nepodporovana velicina: $velicina pro tvar $info")
+
     getv(k) = haskey(tvar1, k) ? tvar1[k] : missing # Vrati hodnotu nebo missing
     to_num(v, name::Symbol) = begin
         v === missing && error("Chybi parametr: $name")
@@ -24,140 +28,82 @@ function profilyvlcnWo(tvar1::Dict, velicina::Symbol = :Wo, natoceni=0)
         v / oneunit(v)
     end
     getn(k::Symbol) = to_num(getv(k), k) # Získání numerické hodnoty parametru
+
+    data = Dict{Symbol,Any}(:pi => pi)
+    section = string(info)
+    formula_key = ""
     angle = mod(natoceni, 2*pi) # Normalizace úhlu do rozsahu [0, 2π)
     isrot(x, y) = isapprox(x, y; atol=1e-12, rtol=0.0) # Porovnani s toleranci pro rotace
+    generic_orientation = false
     # -----------------------------------------------------------
-    # Plochá tyč nebo obdélník
-    if info in Set(["PLO", "OBD"]) # Plochá tyč nebo obdélník
-        if velicina == :Wx
-            a, b = getn(:a), getn(:b)
-            return a*b^2/6, "a*b²/6"
-        elseif velicina == :Wy
-            a, b = getn(:a), getn(:b)
-            return b*a^2/6, "b*a²/6"
-        elseif velicina == :Wo
+    # Plochá tyč, obdélník, čtyřhranná tyč
+    if info in ("PLO", "OBD", "4HR")
+        section = "PLO_OBD_4HR"
+        data[:a], data[:b] = getn(:a), getn(:b)
+        if velicina == :Wo
             if isrot(angle, 0) || isrot(angle, pi)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wx)
+                formula_key = data[:a] == data[:b] ? "Wx_(a)" : "Wx_(a,b)"
             elseif isrot(angle, pi/2) || isrot(angle, 3*pi/2)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wy)
+                formula_key = data[:a] == data[:b] ? "Wy_(a)" : "Wy_(a,b)"
             else
-                I = StrojniSoucasti.profilyvlcnI(tvar1, :I, angle)[1]
-                eo = StrojniSoucasti.profilyvlcneo(tvar1, :eo, angle)[1]
-                Wo, Wo_str = I / eo, "I / eo"
+                generic_orientation = true
             end
-            return Wo, Wo_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
-        end
-    # -----------------------------------------------------------
-    # Kruhová tyč
-    elseif info == "KR" # Kruhová tyč
-        if velicina == :Wx || velicina == :Wy || velicina == :Wo
-            getv(:d) === missing ? d = 0 : d = getn(:d) # Pokud není zadáno, předpokládáme, že jde o plnou kruhovou tyč
-            D = getn(:D)
-            if d == 0
-                Wo, Wo_str = pi/32*D^3, "π/32*D³"
+        elseif velicina == :Wx
+            if data[:a] == data[:b]
+                formula_key = "Wx_(a)"
             else
-                Wo, Wo_str = pi/32*(D^4 - d^4)/D, "π/32*(D⁴ - d⁴)/D"
-            end
-            return Wo, Wo_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
-        end
-    # -----------------------------------------------------------
-    # Trubka kruhová
-    elseif info == "TRKR" # Trubka kruhová
-        if velicina == :Wx || velicina == :Wy || velicina == :Wo
-            D, d = getn(:D), getn(:d)
-            if d == 0
-                Wo, Wo_str = pi/32*D^3, "π/32*D³"
-            else
-                Wo, Wo_str = pi/32*(D^4 - d^4)/D, "π/32*(D⁴ - d⁴)/D"
-            end
-            return Wo, Wo_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
-        end
-    # -----------------------------------------------------------
-    # Čtyřhranná tyč
-    elseif info == "4HR" # Čtyřhranná tyč
-        if velicina == :Wx
-            a = getn(:a)
-            b = getv(:b) === missing ? a : getn(:b)
-            if a == b
-                return a^3/6, "a³/6"
-            else
-                return a*b^2/6, "a*b²/6"
+                formula_key = "Wx_(a,b)"
             end
         elseif velicina == :Wy
-            a = getn(:a)
-            b = getv(:b) === missing ? a : getn(:b)
-            if a == b
-                return a^3/6, "a³/6"
+            if data[:a] == data[:b]
+                formula_key = "Wy_(a)"
             else
-                return b*a^2/6, "b*a²/6"
+                formula_key = "Wy_(a,b)"
             end
-        elseif velicina == :Wo
-            if isrot(angle, 0) || isrot(angle, pi)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wx)
-            elseif isrot(angle, pi/2) || isrot(angle, 3*pi/2)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wy)
-            else
-                I = StrojniSoucasti.profilyvlcnI(tvar1, :I, angle)[1]
-                eo = StrojniSoucasti.profilyvlcneo(tvar1, :eo, angle)[1]
-                Wo, Wo_str = I / eo, "I / eo"
-            end
-            return Wo, Wo_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
         end
     # -----------------------------------------------------------
-    # Šestihranná tyč (0rad lezi na plose)
-    # s = vzdalenost mezi protilehlymi stranami sestihranu.
-    elseif info == "6HR" # Šestihranná tyč
-        if velicina == :Wx
-            s = getn(:s)
-            return 5*sqrt(3)/72*s^3, "5√3/72*s³"
-        elseif velicina == :Wy
-            s = getn(:s)
-            return 5/48*s^3, "5/48*s³"
-        elseif velicina == :Wo
-            s = getn(:s)
-            if isrot(angle, 0) || isrot(angle, 2*pi/6) || isrot(angle, 4*pi/6) || isrot(angle, 6*pi/6) || isrot(angle, 8*pi/6) || isrot(angle, 10*pi/6) || isrot(angle, 12*pi/6)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wx)
-            elseif isrot(angle, pi/6) || isrot(angle, 3*pi/6) || isrot(angle, 5*pi/6) || isrot(angle, 7*pi/6) || isrot(angle, 9*pi/6) || isrot(angle, 11*pi/6)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wy)
-            else
-                I = StrojniSoucasti.profilyvlcnI(tvar1, :I, angle)[1]
-                eo = StrojniSoucasti.profilyvlcneo(tvar1, :eo, angle)[1]
-                Wo, Wo_str = I / eo, "I / eo"
-            end
-            return Wo, Wo_str
+    # Kruhová tyč, trubka kruhová
+    elseif info in ("KR", "TRKR")
+        section = "KR_TRKR"
+        data[:D] = getn(:D)
+        data[:d] = getv(:d) === missing ? 0 : getn(:d)
+        if iszero(data[:d])
+            formula_key = "$(velicina)_(D)"
         else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
+            formula_key = "$(velicina)_(D,d)"
+        end
+    # -----------------------------------------------------------
+    # Šestihranná tyč (0 rad leží na ploše)
+    elseif info == "6HR"
+        data[:s] = getn(:s)
+        if velicina == :Wx
+            formula_key = "Wx_(s)"
+        elseif velicina == :Wy
+            formula_key = "Wy_(s)"
+        elseif isrot(angle, 0) || isrot(angle, pi/3) || isrot(angle, 2*pi/3) ||
+            isrot(angle, pi) || isrot(angle, 4*pi/3) || isrot(angle, 5*pi/3)
+            formula_key = "Wx_(s)"
+        elseif isrot(angle, pi/6) || isrot(angle, pi/2) || isrot(angle, 5*pi/6) ||
+            isrot(angle, 7*pi/6) || isrot(angle, 3*pi/2) || isrot(angle, 11*pi/6)
+            formula_key = "Wy_(s)"
+        else
+            generic_orientation = true
         end
     # -----------------------------------------------------------
     # Trubka čtyřhranná
-    elseif info == "TR4HR" # Trubka čtyřhranná
-        if velicina == :Wx
-            a, b, t = getn(:a), getn(:b), getn(:t)
-            return (a*b^2/6) - ((a-2t)*(b-2t)^2/6), "(a*b²/6)-((a-2t)*(b-2t)²/6)"
-        elseif velicina == :Wy
-            a, b, t = getn(:a), getn(:b), getn(:t)
-            return (b*a^2/6) - ((b-2t)*(a-2t)^2/6), "(b*a²/6)-((b-2t)*(a-2t)²/6)"
-        elseif velicina == :Wo
+    elseif info == "TR4HR"
+        section = "TR4HR"
+        data[:a], data[:b], data[:t] = getn(:a), getn(:b), getn(:t)
+        if velicina == :Wo
             if isrot(angle, 0) || isrot(angle, pi)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wx)
+                formula_key = "Wx_(a,b,t)"
             elseif isrot(angle, pi/2) || isrot(angle, 3*pi/2)
-                Wo, Wo_str = profilyvlcnWo(tvar1, :Wy)
+                formula_key = "Wy_(a,b,t)"
             else
-                I = StrojniSoucasti.profilyvlcnI(tvar1, :I, angle)[1]
-                eo = StrojniSoucasti.profilyvlcneo(tvar1, :eo, angle)[1]
-                Wo, Wo_str = I / eo, "I / eo"
+                generic_orientation = true
             end
-            return Wo, Wo_str
         else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
+            formula_key = "$(velicina)_(a,b,t)"
         end
     # -----------------------------------------------------------
     # neznámý tvar
@@ -165,4 +111,28 @@ function profilyvlcnWo(tvar1::Dict, velicina::Symbol = :Wo, natoceni=0)
         error("Neznámý tvar: $info pro veličinu $velicina")
     end
 
+    if generic_orientation
+        data[:I] = StrojniSoucasti.profilyvlcnI(tvar1, :I, angle)[1]
+        data[:eo] = StrojniSoucasti.profilyvlcneo(tvar1, :eo, angle)[1]
+        section = "COMMON"
+        formula_key = "Wo_(I,eo)"
+    end
+
+    profily_vzorce = TOML.parsefile(joinpath(
+        StrojniSoucasti.cesta_profily,
+        "profilyvlcn.toml",
+    ))
+    vzorec_tvaru = get(profily_vzorce, section, nothing)
+    vzorec_tvaru isa AbstractDict ||
+        error("V profilyvlcn.toml chybí sekce [$section].")
+
+    formula = get(vzorec_tvaru, formula_key, nothing)
+    formula isa AbstractString ||
+        error("V profilyvlcn.toml chybí vzorec $formula_key v sekci [$section].")
+    formula_text = get(vzorec_tvaru, "$(formula_key)_text", nothing)
+    formula_text isa AbstractString ||
+        error("V profilyvlcn.toml chybí text vzorce $(formula_key)_text v sekci [$section].")
+
+    Wo = StrojniSoucasti.vyhodnot_vyraz(String(formula), data)
+    return Wo, String(formula_text)
 end

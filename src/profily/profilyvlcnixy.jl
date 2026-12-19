@@ -1,53 +1,25 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Výpočet poloměru setrvačnosti pro ruzné tvary dle zkratky označení.
-# ver: 2026-07-11
-## Funkce: profilyvlcnixy()
+## ver: 2026-12-17
+# Funkce: profilyvlcnixy()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
-# balicek/src/profily/profilyvlcnixy.jl
-#
-## Vzor:
-## vystupni_promenne = profilyvlcnI(vstupni_promenne)
-## Vstupní proměnné:
-# tvar1 - slovník (Dict) s informacemi o tvaru, např.:
-#    Dict("info" => "PLO", "a" => 20u"mm", "b" => 10u"mm")
-#    Dict("info" => "KR", "D" => 20u"mm")
-#    Dict("info" => "TRKR", "D" => 20u"mm", "d" => 10u"mm")
-#    Dict("info" => "4HR", "a" => 20u"mm")
-#    Dict("info" => "6HR", "s" => 20u"mm")
-#    Dict("info" => "TR4HR", "a" => 20u"mm", "b" => 10u"mm", "t" => 4u"mm")
-# velicina - hledaná veličina: 
-#    :ix - poloměr setrvačnosti pro osu x [mm]
-#    :iy - poloměr setrvačnosti pro osu y [mm]
-#    :i - poloměr setrvačnosti pro osu dle natočení [mm]
-## Výstupní proměnné:
-# vystupni_promenne - Struktura (Dict) s rozměry profilu a
-#   případně i s vypočtenými vlastnostmi. V tomto případě ix, iy, i.
-## Použité balíčky:
-#
+# StrojniSoucasti/src/profily/profilyvlcnixy.jl
+## Použité balíčky
+# TOML
 ## Použité uživatelské funkce:
-#
-## Příklad:
-#
+# StrojniSoucasti.profilyvlcnI(), StrojniSoucasti.profilyvlcnS(),
+# StrojniSoucasti.vyhodnot_vyraz()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+using TOML
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyvlcnixy.md"), String))
+"""
 function profilyvlcnixy(tvar1::Dict, velicina::Symbol = :i, natoceni=0)
     info = tvar1[:info] # Ziskani informace o tvaru
-    getv(k) = haskey(tvar1, k) ? tvar1[k] : missing # Vrati hodnotu nebo missing
-    to_num(v, name::Symbol) = begin
-        v === missing && error("Chybi parametr: $name")
-        v isa Number || error("Parametr $name musí být číslo.")
-        v / oneunit(v)
-    end
-    getn(k::Symbol) = to_num(getv(k), k)
-    angle = mod(natoceni, 2*pi) # Normalizace natočení do rozsahu [0, 2π)
-    isrot(x, y) = isapprox(x, y; atol=1e-12, rtol=0.0) # Porovnani natočení s tolerancí
     # -----------------------------------------------------------
-    # Plocha tyc nebo obdelnik
+    # Plocha tyc, obdelnik, Ctyrhranna tyc
     # -----------------------------------------------------------
     # Kruhova tyc
     # -----------------------------------------------------------
@@ -58,35 +30,49 @@ function profilyvlcnixy(tvar1::Dict, velicina::Symbol = :i, natoceni=0)
     # 6HR - Sestihranna tyc (0rad lezi na plose)
     # -----------------------------------------------------------
     # TR4HR - Trubka ctyrhranna
-    if info in Set(["PLO", "OBD", "KR", "TRKR", "4HR", "6HR", "TR4HR"])
-        if velicina == :ix
-            Ix, _ = profilyvlcnI(tvar1, :Ix)
-            S, _ = profilyvlcnS(tvar1, :S)
-            ix, ix_str = sqrt(Ix/S), "sqrt(Ix/S)"
-            return ix, ix_str
-        elseif velicina == :iy
-            Iy, _ = profilyvlcnI(tvar1, :Iy)
-            S, _ = profilyvlcnS(tvar1, :S)
-            iy, iy_str = sqrt(Iy/S), "sqrt(Iy/S)"
-            return iy, iy_str
-        elseif velicina == :i
-            if isrot(angle, 0) || isrot(angle, pi)
-                i, i_str = profilyvlcnixy(tvar1, :ix)
-            elseif isrot(angle, pi/2) || isrot(angle, 3/2*pi)
-                i, i_str = profilyvlcnixy(tvar1, :iy)
-            else
-                I, _ = profilyvlcnI(tvar1, :I, angle)
-                S, _ = profilyvlcnS(tvar1, :S)
-                i, i_str = sqrt(I/S), "sqrt(I/S)"
-            end
-            return i, i_str
-        else
-            error("Nepodporovana velicina: $velicina pro tvar $info")
-        end
-    # -----------------------------------------------------------
-    # Neznamy tvar
-    else
+    info in ("PLO", "OBD", "KR", "TRKR", "4HR", "6HR", "TR4HR") ||
         error("Neznamy tvar: $info pro velicinu $velicina")
+    velicina in (:ix, :iy, :i) ||
+        error("Nepodporovana velicina: $velicina pro tvar $info")
+
+    angle = mod(natoceni, 2*pi)
+    isrot(x, y) = isapprox(x, y; atol=1e-12, rtol=0.0)
+
+    inertia_key, formula_key = if velicina == :ix
+        :Ix, "ix_(Ix,S)"
+    elseif velicina == :iy
+        :Iy, "iy_(Iy,S)"
+    elseif isrot(angle, 0) || isrot(angle, pi)
+        :Ix, "ix_(Ix,S)"
+    elseif isrot(angle, pi/2) || isrot(angle, 3*pi/2)
+        :Iy, "iy_(Iy,S)"
+    else
+        :I, "i_(I,S)"
     end
-    error("Nepodporovana velicina: $velicina pro tvar $info")
+
+    inertia = if inertia_key == :I
+        StrojniSoucasti.profilyvlcnI(tvar1, :I, angle)[1]
+    else
+        StrojniSoucasti.profilyvlcnI(tvar1, inertia_key)[1]
+    end
+    S = StrojniSoucasti.profilyvlcnS(tvar1, :S)[1]
+    data = Dict{Symbol,Any}(:S => S, inertia_key => inertia)
+
+    profily_vzorce = TOML.parsefile(joinpath(
+        StrojniSoucasti.cesta_profily,
+        "profilyvlcn.toml",
+    ))
+    vzorec_tvaru = get(profily_vzorce, "COMMON", nothing)
+    vzorec_tvaru isa AbstractDict ||
+        error("V profilyvlcn.toml chybí sekce [COMMON].")
+
+    formula = get(vzorec_tvaru, formula_key, nothing)
+    formula isa AbstractString ||
+        error("V profilyvlcn.toml chybí vzorec $formula_key v sekci [COMMON].")
+    formula_text = get(vzorec_tvaru, "$(formula_key)_text", nothing)
+    formula_text isa AbstractString ||
+        error("V profilyvlcn.toml chybí text vzorce $(formula_key)_text v sekci [COMMON].")
+
+    i = StrojniSoucasti.vyhodnot_vyraz(String(formula), data)
+    return i, String(formula_text)
 end

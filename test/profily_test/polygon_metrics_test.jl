@@ -1,4 +1,4 @@
-# ver: 2026-07-27
+# ver: 2026-12-17
 using Test
 using StrojniSoucasti
 
@@ -98,10 +98,9 @@ using StrojniSoucasti
         @test_throws ArgumentError("Kazdy bod musi mit presne 2 souradnice (x, y).") StrojniSoucasti.polygon_metrics([(0, 0), (1, 1, 1), (2, 2)])
     end
 
-    @testset "_max_radius_from_centroid" begin
+    @testset "Maximum radius from centroid" begin
         body = [(0, 0), (4, 0), (4, 3), (0, 3)]
-        metrics = StrojniSoucasti.polygon_metrics(body)
-        r_max = StrojniSoucasti._max_radius_from_centroid(body, metrics.cx, metrics.cy)
+        r_max = StrojniSoucasti.polygon_metrics(body; include_rmax=true).rmax
         # Distance from centroid (2, 1.5) to any corner (e.g., (0,0)) is sqrt(2^2 + 1.5^2) = sqrt(4+2.25) = sqrt(6.25) = 2.5
         @test r_max ≈ 2.5
     end

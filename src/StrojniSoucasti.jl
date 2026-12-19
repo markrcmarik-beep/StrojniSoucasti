@@ -94,11 +94,13 @@ include("profily/profilyIxy4natoceni.jl") # kvadratický moment Ixy pro dané na
 include("profily/profilyIminmax.jl") # minimální a maximální kvadratický moment pro dané natočení profilu z jeho kvadratických momentů Ix, Iy a Ixy
 include("profily/torsion_J_TR4HR_numeric.jl") #
 include("profily/hrana.jl") # hrany
-include("profily/polygon2plocha.jl") # plocha obecneho tvaru z obrysovych bodu
+include("profily/polygon_metrics.jl") # plocha, teziste, momenty setrvacnosti z obrysovych bodu
+include("profily/polygon2T.jl") # teziste polygonalniho prurezu
+include("profily/polygon2A.jl") # plocha obecneho tvaru z obrysovych bodu
 include("profily/polygon2kvadratickymoment.jl") # kvadraticke momenty z obrysovych bodu
 include("profily/polygon2polarnimoment.jl") # polarni moment z obrysovych bodu
-include("profily/polygon_metrics.jl") # plocha, teziste, momenty setrvacnosti z obrysovych bodu
 include("profily/polygon2eonatoceni.jl") # vzdalenost nejvzdalenejsiho vlakna od neutralni osy dle natoceni
+include("profily/polygon2prurezovymodulohyb.jl") # prurezovy modul v ohybu z obrysovych bodu
 include("profily/polygon2prurezovymodulkrut.jl") # modul v krutu z obrysovych bodu
 ## --tolerance--
 include("tolerance/tolerance.jl") # tolerance

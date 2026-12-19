@@ -1,143 +1,101 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Vypocet kvadratickych momentu plochy obecneho tvaru
-# (polygonu) pomoci bodu na obrysu.
-# ver: 2026-05-19
-## Funkce: polygon2kvadratickymoment()
+## ver: 2026-12-18
+# Funkce: polygon2prurezovymodulohyb()
 ## Autor: Martin
 #
-## Cesta uvnitr balicku:
+## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/polygon2prurezovymodulohyb.jl
-#
-## Vzor:
-## W = polygon2prurezovymodulohyb(body)
-## Vstupní proměnné:
-# body - vektor obsahující souřadnice bodů, které tvoří obrys 
-#   polygonu. [vektor obsahující n-tice (x, y)]
-## Výstupní proměnné:
-# W - prurezovy modul v ohybu obecneho tvaru (polygonu) pomoci bodu na obrysu. [mm^3]
-#   .Wx - prurezovy modul v ohybu vzhledem k ose x
-#   .Wy - prurezovy modul v ohybu vzhledem k ose y
 ## Použité balíčky
 #
 ## Použité uživatelské funkce:
-#
-## Příklad:
-#
+# polygon_metrics(), polygon2kvadratickymoment()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+"""
+    polygon2prurezovymodulohyb(body)
 
-function polygon2kvadratickymoment(body::Union{AbstractVector,AbstractMatrix})
-    sums = _kvadraticky_moment_ring_sums(body, +1)
-    return _kvadraticky_moment_finalize(sums)
-end
+Vypocita elasticke prurezove moduly pro samostatny ohybovy moment kolem os x a y.
+Zahrnuje deviační kvadratický moment, a proto funguje také pro nesymetrické
+prurezy, jejichz osy x a y nejsou hlavni.
 
-function polygon2kvadratickymoment(body::NamedTuple{(:obrys, :otvory)})
-    sums = _kvadraticky_moment_ring_sums(body.obrys, +1)
-    for otvor in _kvadraticky_moment_normalizuj_otvory(body.otvory)
-        hole_sums = _kvadraticky_moment_ring_sums(otvor, -1)
-        sums = (
-            sum_cross = sums.sum_cross + hole_sums.sum_cross,
-            sum_cx = sums.sum_cx + hole_sums.sum_cx,
-            sum_cy = sums.sum_cy + hole_sums.sum_cy,
-            sum_ix0 = sums.sum_ix0 + hole_sums.sum_ix0,
-            sum_iy0 = sums.sum_iy0 + hole_sums.sum_iy0,
-        )
-    end
-    return _kvadraticky_moment_finalize(sums)
-end
+`body` muze byt polygon (vektor bodu nebo matice Nx2), pripadne named tuple
+`(obrys=..., otvory=...)`. Vysledek je `NamedTuple` s polozkami `Wx`, `Wy`,
+`Wx_tension`, `Wx_compression`, `Wy_tension` a `Wy_compression`. `Wx` a `Wy`
+jsou mensi moduly pro kladny smer prislusneho momentu; jednotky jsou delka na
+treti. Pro vstup `nothing` funkce vrati `nothing`.
+"""
+function polygon2prurezovymodulohyb(body)
+    body === nothing && return nothing
 
-function _kvadraticky_moment_ring_sums(body::Union{AbstractVector,AbstractMatrix}, role_sign::Int)
-    raw = _kvadraticky_moment_raw_polygon_sums(body)
-    sign_raw = sign(raw.sum_cross)
-    iszero(sign_raw) && throw(ArgumentError("Degenerovany polygon: plocha vychazi nulova."))
-    factor = role_sign * sign_raw
-    return (
-        sum_cross = factor * raw.sum_cross,
-        sum_cx = factor * raw.sum_cx,
-        sum_cy = factor * raw.sum_cy,
-        sum_ix0 = factor * raw.sum_ix0,
-        sum_iy0 = factor * raw.sum_iy0,
+    properties = polygon2kvadratickymoment(
+        body;
+        include_centroid=true,
+        include_rings=true,
     )
-end
+    point_rings = [polygon_metrics(ring; include_points=true).points for ring in properties.rings]
+    x1, y1 = first(first(point_rings))
+    x2, y2 = first(point_rings)[2]
+    first_cross = x1 * y2 - x2 * y1
+    area = zero(first_cross)
+    Ixy_origin = zero(x1 * y1 * first_cross)
 
-function _kvadraticky_moment_raw_polygon_sums(body::Union{AbstractVector,AbstractMatrix})
-    n = _polygon_point_count(body)
-    x1, y1 = _polygon_point(body, 1)
-    x2, y2 = _polygon_point(body, 2)
-    cross12 = x1 * y2 - x2 * y1
-
-    sum_cross = zero(cross12)
-    sum_cx = zero((x1 + x2) * cross12)
-    sum_cy = zero((y1 + y2) * cross12)
-    sum_ix0 = zero((y1^2 + y1 * y2 + y2^2) * cross12)
-    sum_iy0 = zero((x1^2 + x1 * x2 + x2^2) * cross12)
-
-    for i in 1:n
-        j = i == n ? 1 : i + 1
-        xi, yi = _polygon_point(body, i)
-        xj, yj = _polygon_point(body, j)
-        cross = xi * yj - xj * yi
-        sum_cross += cross
-        sum_cx += (xi + xj) * cross
-        sum_cy += (yi + yj) * cross
-        sum_ix0 += (yi^2 + yi * yj + yj^2) * cross
-        sum_iy0 += (xi^2 + xi * xj + xj^2) * cross
+    # Greenova veta pro integral ∫x*y dA; otvory odcitame bez ohledu na
+    # orientaci jejich vrcholu.
+    for (ring_index, points) in enumerate(point_rings)
+        ring_cross = zero(first_cross)
+        ring_Ixy_origin = zero(Ixy_origin)
+        for i in eachindex(points)
+            j = i == length(points) ? 1 : i + 1
+            xi, yi = points[i]
+            xj, yj = points[j]
+            cross = xi * yj - xj * yi
+            ring_cross += cross
+            ring_Ixy_origin += (
+                xi * yj + 2 * xi * yi + 2 * xj * yj + xj * yi
+            ) * cross
+        end
+        sign_ring = sign(ring_cross)
+        iszero(sign_ring) && throw(ArgumentError("Degenerovany polygon."))
+        role_sign = ring_index == 1 ? 1 : -1
+        orientation_sign = role_sign * sign_ring
+        area += orientation_sign * ring_cross / 2
+        Ixy_origin += orientation_sign * ring_Ixy_origin / 24
     end
 
-    return (
-        sum_cross = sum_cross,
-        sum_cx = sum_cx,
-        sum_cy = sum_cy,
-        sum_ix0 = sum_ix0,
-        sum_iy0 = sum_iy0,
-    )
-end
-
-function _kvadraticky_moment_finalize(sums::NamedTuple)
-    iszero(sums.sum_cross) && throw(ArgumentError("Degenerovany prurez: plocha vychazi nulova."))
-    s_signed = sums.sum_cross / 2
-    s_signed > zero(s_signed) || throw(ArgumentError(
-        "Neplatny prurez: plocha obrysu musi byt vetsi nez soucet ploch otvoru."
+    Ixy = Ixy_origin - area * properties.cx * properties.cy
+    determinant = properties.Ix * properties.Iy - Ixy^2
+    determinant > zero(determinant) || throw(ArgumentError(
+        "Nelze urcit prurezovy modul: kvadraticke momenty jsou degenerovane.",
     ))
 
-    cx = sums.sum_cx / (3 * sums.sum_cross)
-    cy = sums.sum_cy / (3 * sums.sum_cross)
-    ix0 = sums.sum_ix0 / 12
-    iy0 = sums.sum_iy0 / 12
+    # Pri nesymetrickem prurezu vyvola cisty moment kolem x nebo y napeti,
+    # ktere zavisi na obou souradnicich. Maximum linearni funkce lezi ve vrcholu.
+    stress_per_Mx = [
+        (properties.Iy * (y - properties.cy) - Ixy * (x - properties.cx)) / determinant
+        for points in point_rings for (x, y) in points
+    ]
+    stress_per_My = [
+        (Ixy * (y - properties.cy) - properties.Ix * (x - properties.cx)) / determinant
+        for points in point_rings for (x, y) in points
+    ]
 
-    Ix = ix0 - s_signed * cy^2
-    Iy = iy0 - s_signed * cx^2
-    return (Ix = abs(Ix), Iy = abs(Iy))
+    max_Mx_tension = maximum(stress_per_Mx)
+    max_Mx_compression = -minimum(stress_per_Mx)
+    max_My_tension = maximum(stress_per_My)
+    max_My_compression = -minimum(stress_per_My)
+    all(value -> value > zero(value), (
+        max_Mx_tension,
+        max_Mx_compression,
+        max_My_tension,
+        max_My_compression,
+    )) || throw(ArgumentError("Nelze urcit krajni napeti v prurezu."))
+
+    Wx_tension = inv(max_Mx_tension)
+    Wx_compression = inv(max_Mx_compression)
+    Wy_tension = inv(max_My_tension)
+    Wy_compression = inv(max_My_compression)
+    Wx = min(Wx_tension, Wx_compression)
+    Wy = min(Wy_tension, Wy_compression)
+
+    return (; Wx, Wy, Wx_tension, Wx_compression, Wy_tension, Wy_compression)
 end
-
-function _kvadraticky_moment_normalizuj_otvory(otvory::AbstractMatrix)
-    return (otvory,)
-end
-
-function _kvadraticky_moment_normalizuj_otvory(otvory::Union{AbstractVector,Tuple})
-    if isempty(otvory)
-        return ()
-    end
-    first_item = first(otvory)
-    if _kvadraticky_moment_je_bod(first_item)
-        return (otvory,)
-    end
-    for otvor in otvory
-        if !(otvor isa AbstractVector || otvor isa AbstractMatrix || otvor isa Tuple)
-            throw(ArgumentError("Kazdy otvor musi byt polygon (vektor bodu nebo matice Nx2)."))
-        end
-    end
-    return otvory
-end
-
-function _kvadraticky_moment_normalizuj_otvory(otvory)
-    throw(ArgumentError("`otvory` musi byt polygon nebo kolekce polygonu."))
-end
-
-_kvadraticky_moment_je_bod(p::NTuple{2,Any}) = true
-_kvadraticky_moment_je_bod(p::Tuple) = length(p) == 2
-_kvadraticky_moment_je_bod(p::AbstractVector) = length(p) == 2
-_kvadraticky_moment_je_bod(::Any) = false

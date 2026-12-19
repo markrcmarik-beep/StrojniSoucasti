@@ -10,6 +10,10 @@ using StrojniSoucasti, Unitful
         M1 = StrojniSoucasti.polygon2kvadratickymoment(body)
         @test M1.Ix == 9.0
         @test M1.Iy == 16.0
+        M1_with_centroid = StrojniSoucasti.polygon2kvadratickymoment(
+            body; include_centroid=true,
+        )
+        @test (M1_with_centroid.cx, M1_with_centroid.cy) == StrojniSoucasti.polygon2T(body)
 
         # Opaecny smer bodu
         body_rev = [(0, 0), (0, 3), (4, 3), (4, 0)]

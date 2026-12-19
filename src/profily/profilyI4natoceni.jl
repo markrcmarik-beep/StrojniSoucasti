@@ -1,36 +1,19 @@
-## Funkce Julia v1.12
-###############################################################
-## Popis funkce:
-# Výpočet kvadratického momentu Ialfa pro dané natočení profilu 
-# z jeho kvadratických momentů Ix, Iy a Ixy.
-# ver: 2026-07-01
-## Funkce: profilyI4natoceni()
+## ver: 2026-12-17
+# Funkce: profilyI4natoceni()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/profilyI4natoceni.jl
-#
-## Vzor:
-## vystupni_promenne = profilyI4natoceni(vstupni_promenne)
-## Vstupní proměnné:
-# Ix – kvadratický moment pro osu x [mm⁴]
-# Iy – kvadratický moment pro osu y [mm⁴]
-# Ixy – kvadratický moment součinitele [mm⁴] (volitelný, výchozí hodnota 0)
-# natoceni – úhel natočení profilu [rad] (volitelný, výchozí hodnota 0)
-# text – boolean, zda vrátit i vzorec jako text (volitelný, výchozí hodnota false)
-## Výstupní proměnné:
-# Ialfa – kvadratický moment pro dané natočení [mm⁴]
-# vzorec – string s použitým vzorcem pro výpočet
-# text – boolean, zda vrátit i vzorec jako text (volitelný, výchozí hodnota false)
-## Použité balíčky:
+## Použité balíčky
 #
 ## Použité uživatelské funkce:
-#
-## Příklad:
 #
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyI4natoceni.md"), String))
+"""
 function profilyI4natoceni(Ix=nothing, Iy=nothing, Ixy=nothing, natoceni=0, text::Bool=false)
     if Ix === nothing || Iy === nothing || Ixy === nothing
         error("Musí být zadány hodnoty Ix, Iy, Ixy.")
