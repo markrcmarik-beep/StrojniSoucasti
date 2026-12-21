@@ -1,4 +1,4 @@
-﻿# ver: 2026-12-18
+﻿# ver: 2026-12-20
 using Test
     ## --body--
     include("body_test/bdu2b_test.jl")
@@ -8,8 +8,8 @@ using Test
     include("body_test/ubru2bb_test.jl")
     include("body_test/uu2u_test.jl")
     include("body_test/brsb2body_test.jl")
-    include("body_test/posun_body_test.jl")
-    include("body_test/rotuj_body_test.jl")
+    include("body_test/bdv2b_test.jl")
+    include("body_test/bSu2b_test.jl")
     ## --matematika--
     include("matematika_test/parse_numeric_smart_test.jl")
     include("matematika_test/vyhodnot_vyraz_test.jl")
@@ -55,13 +55,15 @@ using Test
     include("profily_test/profilyvlcnixy_test.jl")
     include("profily_test/hrana_test.jl")
     include("profily_test/polygon2A_test.jl")
-    include("profily_test/polygon2kvadratickymoment_test.jl")
+    #include("profily_test/polygon_test.jl")
+    include("profily_test/polygon2I_test.jl")
     include("profily_test/polygon2T_test.jl")
     include("profily_test/polygon2polarnimoment_test.jl")
     include("profily_test/polygon_metrics_test.jl")
     include("profily_test/polygon2eonatoceni_test.jl")
     include("profily_test/polygon2prurezovymodulohyb_test.jl")
     include("profily_test/polygon2prurezovymodulkrut_test.jl")
+    include("profily_test/polygon2rotace_test.jl")
     ## --tolerance--
     include("tolerance_test/tolerance_test.jl")
     include("tolerance_test/toleranceISOlicovani_test.jl")

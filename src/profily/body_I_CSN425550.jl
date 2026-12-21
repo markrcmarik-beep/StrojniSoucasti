@@ -103,7 +103,7 @@ function body_I_CSN425550(prof::I_CSN425550, uchyceni::String="ld", args...; nat
         D0
     ]
     if natoceni != 0
-        obrys = rotuj_body(obrys, natoceni, S=S)
+        obrys = bSu2b(obrys, natoceni, S=S)
     end
     body = (obrys = obrys, otvory = ())
     return body

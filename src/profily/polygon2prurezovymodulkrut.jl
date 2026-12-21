@@ -7,7 +7,7 @@
 ## Použité balíčky
 # Unitful
 ## Použité uživatelské funkce:
-# polygon2kvadratickymoment(), polygon_metrics()
+# polygon2I(), polygon_metrics()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -43,7 +43,7 @@ function polygon2prurezovymodulkrut(
     maxiter > 0 || throw(ArgumentError("`maxiter` musi byt kladne."))
 
     # Pouzijeme existujici kontrolu polygonu a normalizaci seznamu otvoru.
-    section = polygon2kvadratickymoment(body; include_rings=true)
+    section = polygon2I(body; include_rings=true)
     raw_rings = section.rings
     point_rings = [polygon_metrics(ring; include_points=true).points for ring in raw_rings]
     first_coordinate = first(first(point_rings))[1]

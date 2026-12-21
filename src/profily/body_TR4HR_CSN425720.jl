@@ -95,8 +95,8 @@ function body_TR4HR_CSN425720(prof::TR4HR_CSN425720, uchyceni::String="ld", args
         [A1, B1, C1, D1]
     end
     if natoceni != 0
-        obrys = rotuj_body(obrys, natoceni, S=S)
-        otvor = rotuj_body(otvor, natoceni, S=S)
+        obrys = bSu2b(obrys, natoceni, S=S)
+        otvor = bSu2b(otvor, natoceni, S=S)
     end
     body = (obrys = obrys, otvory = [otvor])
     return body

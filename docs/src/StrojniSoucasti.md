@@ -49,8 +49,8 @@ Jednotky se zadávají pomocí balíčku `Unitful`. Volitelně lze výsledky ukl
 - `burub2body` - vytvoří body oblouku spojujícího dvě přímky.
 - `buub2b` - určí bod ze dvou úhlů a známého bodu.
 - `bux2b` - určí bod ve směru osy x ze vzdálenosti a úhlu.
-- `posun_body` - posune soubor bodů o zadaný vektor.
-- `rotuj_body` - otočí body kolem zadaného počátku.
+- `bdv2b` - posune soubor bodů o zadanou vzdálenost ve směru vektoru.
+- `bSu2b` - otočí body kolem zadaného počátku.
 - `ubru2bb` - určí dva body ze vstupního bodu, úhlů a vzdáleností.
 - `uu2u` - vypočítá přechodový úhel mezi dvěma úhly.
 

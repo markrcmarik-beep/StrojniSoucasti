@@ -84,7 +84,7 @@ function body_drazka4pero(prof, uchyceni::String="stred", args...; natoceni = 0)
             StrojniSoucasti.brsb2body(E, D/2, "+", A, 0.01)...
             ]
     elseif n==2
-        Alr = StrojniSoucasti.rotuj_body(Clr, pi, S=S) # body pro pravou srážku pootočené o 180°
+        Alr = StrojniSoucasti.bSu2b(Clr, pi, S=S) # body pro pravou srážku pootočené o 180°
         obrys = [
             StrojniSoucasti.brsb2body(Alr[3], D/2, "+", B, 0.01)..., 
             StrojniSoucasti.brsb2body(B, D/2, "+", Cr1, 0.01)..., 
@@ -96,9 +96,9 @@ function body_drazka4pero(prof, uchyceni::String="stred", args...; natoceni = 0)
             Alr[4] # přímka levé srážky
         ]
     elseif n==3
-        EAlr = StrojniSoucasti.rotuj_body([Cr1, Cr2, Cl1, Cl2], 2*pi/3, 
+        EAlr = StrojniSoucasti.bSu2b([Cr1, Cr2, Cl1, Cl2], 2*pi/3, 
             S=S) # body pro pravou srážku pootočené o 120°
-        ABlr = StrojniSoucasti.rotuj_body([Cr1, Cr2, Cl1, Cl2], 4*pi/3, 
+        ABlr = StrojniSoucasti.bSu2b([Cr1, Cr2, Cl1, Cl2], 4*pi/3, 
             S=S) # body pro pravou srážku pootočené o 240°
         obrys = [
             StrojniSoucasti.brsb2body(ABlr[3], D/2, "+", B, 0.01)..., 
@@ -118,13 +118,13 @@ function body_drazka4pero(prof, uchyceni::String="stred", args...; natoceni = 0)
         obrys = ()
     end
     if natoceni != 0
-        obrys = StrojniSoucasti.rotuj_body(obrys, natoceni, S=S)
+        obrys = StrojniSoucasti.bSu2b(obrys, natoceni, S=S)
     end
     if uchyceni == "teziste"
         if n==1
             x_teziste = x0
             y_teziste = y0
-            obrys = StrojniSoucasti.posun_body(obrys, (x_teziste, y_teziste))
+            obrys = StrojniSoucasti.bdv2b(obrys, (x_teziste, y_teziste))
         end
         # pro uchycení v těžišti je třeba posouvat body
     end

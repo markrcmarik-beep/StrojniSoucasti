@@ -4,7 +4,7 @@
 # Balíček StrojniSoucasti obsahuje funkce pro výpočet namáhání
 # strojních součástí v tahu, tlaku, krutu, střihu, ohybu,
 # kombinovaně a na otlačení.
-# ver: 2026-11-03
+# ver: 2026-12-20
 ## Autor: Martin
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/StrojniSoucasti.jl
@@ -30,8 +30,8 @@ include("body/buub2b.jl") # souřadnice bodu C z bodu A, úhlů a bodu B (2D)
 include("body/ubru2bb.jl") # souřadnice bodů B a C z bodu A, úhlů a vzdálenosti (2D)
 include("body/uu2u.jl") # úhel mezi dvěma úhly (2D)
 include("body/brsb2body.jl") # po sobě jdoucí body na kruhovém oblouku
-include("body/rotuj_body.jl") # rotace bodů o zadaný úhel
-include("body/posun_body.jl") # posun bodů o zadanou vzdálenost
+include("body/bSu2b.jl") # rotace bodů o zadaný úhel
+include("body/bdv2b.jl") # posun bodů o zadanou vzdálenost
 ## --matematika--
 include("matematika/parse_numeric_smart.jl")
 include("matematika/vyhodnot_vyraz.jl")
@@ -97,11 +97,13 @@ include("profily/hrana.jl") # hrany
 include("profily/polygon_metrics.jl") # plocha, teziste, momenty setrvacnosti z obrysovych bodu
 include("profily/polygon2T.jl") # teziste polygonalniho prurezu
 include("profily/polygon2A.jl") # plocha obecneho tvaru z obrysovych bodu
-include("profily/polygon2kvadratickymoment.jl") # kvadraticke momenty z obrysovych bodu
+include("profily/polygon.jl") # souhrn vlastnosti polygonu
+include("profily/polygon2I.jl") # kvadraticke momenty z obrysovych bodu
 include("profily/polygon2polarnimoment.jl") # polarni moment z obrysovych bodu
 include("profily/polygon2eonatoceni.jl") # vzdalenost nejvzdalenejsiho vlakna od neutralni osy dle natoceni
 include("profily/polygon2prurezovymodulohyb.jl") # prurezovy modul v ohybu z obrysovych bodu
 include("profily/polygon2prurezovymodulkrut.jl") # modul v krutu z obrysovych bodu
+include("profily/polygon2rotace.jl") # rotace polygonu kolem zadaneho bodu
 ## --tolerance--
 include("tolerance/tolerance.jl") # tolerance
 include("tolerance/toleranceISOlicovani.jl") #
@@ -118,7 +120,7 @@ include("ulozvypis.jl") #
 export hridel, ulozvypis,
 # body
 bddb2b, bdu2b, brsb2body, burub2body, buub2b, bux2b,
-posun_body, rotuj_body, ubru2bb, uu2u,
+bdv2b, bSu2b, ubru2bb, uu2u,
 # materialy
 dovoleneNapeti, materialy, mezUnavy,
 # namahani

@@ -52,38 +52,33 @@ using StrojniSoucasti, Unitful
 
     # Obrys + otvor zadane v jedne promenne
     body7 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [[(3, 3), (7, 3), (7, 7), (3, 7)]],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [[(3, 3), (7, 3), (7, 7), (3, 7)]]
     )
     S7 = StrojniSoucasti.polygon(body7)
     @test S7 == 84.0
 
     # Jeden otvor lze zadat i primo jako polygon
     body8 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [(3, 3), (7, 3), (7, 7), (3, 7)],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(3, 3), (7, 3), (7, 7), (3, 7)]
     )
     S8 = StrojniSoucasti.polygon(body8)
     @test S8 == 84.0
 
     # Vice otvoru (kolekce polygonu)
-    body9 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [
+    body9 = ([(0, 0), (10, 0), (10, 10), (0, 10)],
             [(1, 1), (3, 1), (3, 3), (1, 3)],   # 4
-            [(5, 5), (9, 5), (9, 9), (5, 9)],   # 16
-        ],
+            [(5, 5), (9, 5), (9, 9), (5, 9)]   # 16
     )
     S9 = StrojniSoucasti.polygon(body9)
 
 
     # Vice otvoru lze zadat i jako tuple polygonu
     body10 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = (
-            [(1, 1), (3, 1), (3, 3), (1, 3)],
-            [(5, 5), (9, 5), (9, 9), (5, 9)],
-        ),
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(1, 1), (3, 1), (3, 3), (1, 3)],
+        [(5, 5), (9, 5), (9, 9), (5, 9)]
     )
     S10 = StrojniSoucasti.polygon(body10)
     @test S10 == 80.0

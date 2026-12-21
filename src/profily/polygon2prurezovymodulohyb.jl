@@ -1,4 +1,4 @@
-## ver: 2026-12-18
+## ver: 2026-12-20
 # Funkce: polygon2prurezovymodulohyb()
 ## Autor: Martin
 #
@@ -7,7 +7,7 @@
 ## Použité balíčky
 #
 ## Použité uživatelské funkce:
-# polygon_metrics(), polygon2kvadratickymoment()
+# polygon_metrics(), polygon2I()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -27,7 +27,7 @@ treti. Pro vstup `nothing` funkce vrati `nothing`.
 function polygon2prurezovymodulohyb(body)
     body === nothing && return nothing
 
-    properties = polygon2kvadratickymoment(
+    properties = polygon2I(
         body;
         include_centroid=true,
         include_rings=true,

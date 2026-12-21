@@ -1,11 +1,11 @@
-## funkce `polygon2kvadratickymoment.jl`
-## soubor `polygon2kvadratickymoment.jl`
+## funkce `polygon2I.jl`
+## soubor `polygon2I.jl`
 ## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
 Vypočítá kvadratické momenty průřezu obecného polygonu vůči hlavním osám těžiště. Podporuje jednoduchý obrys i průřez složený z vnějšího obrysu a jednoho nebo více vnitřních otvorů.
 ## Vzor:
-I = polygon2kvadratickymoment(body;
+I = polygon2I(body;
                               include_centroid=false,
                               include_rings=false)
 ## Vstupní proměnné:
@@ -30,7 +30,7 @@ Pro vstup `nothing` funkce vrátí `nothing`.
 ## Příklad:
 ```julia
 body = [(0, 0), (4, 0), (4, 3), (0, 3)]
-I = polygon2kvadratickymoment(body)
+I = polygon2I(body)
 # I.Ix = 9.0
 # I.Iy = 16.0
 
@@ -38,7 +38,7 @@ body_s_otvorem = (
     obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
     otvory = [[(3, 3), (7, 3), (7, 7), (3, 7)]],
 )
-I = polygon2kvadratickymoment(body_s_otvorem;
+I = polygon2I(body_s_otvorem;
                               include_centroid=true,
                               include_rings=true)
 # I.Ix = 812.0

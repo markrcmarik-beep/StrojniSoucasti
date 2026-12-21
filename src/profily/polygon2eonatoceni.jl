@@ -7,7 +7,7 @@
 ## Použité balíčky
 #
 ## Použité uživatelské funkce:
-# polygon_metrics(), polygon2kvadratickymoment()
+# polygon_metrics(), polygon2I()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -34,7 +34,7 @@ function polygon2eonatoceni(body, natoceni=0)
         angle = mod(natoceni, 2*pi)
         eo = max_eo(metrics.points, metrics.cx, metrics.cy, angle)
     elseif body isa NamedTuple{(:obrys, :otvory)}
-        metrics = polygon2kvadratickymoment(
+        metrics = polygon2I(
             body;
             include_centroid=true,
             include_rings=true,

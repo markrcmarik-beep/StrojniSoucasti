@@ -60,7 +60,7 @@ vystupni_promenne = profily(inputStr, args...; natoceni=0)
     - *"i"* - polární moment setrvačnosti [mm^4]
     - *"Sx"* - průřezová plocha pro osu x [mm^2]
     - *"sx"* - průřezový modul pro osu x [mm^3]
-- `natoceni` - úhel natočení profilu (volitelný parametr pro výpočet I a Wo) (výchozí hodnota 0) [rad]
+- `natoceni` - Úhel natočení profilu. Kladná hodnota proměnné natoceni rotuje profil proti směru hodinových ručiček (matematicky, při ose x doprava a ose y nahoru). (volitelný parametr pro výpočet I a Wo) (výchozí hodnota 0) [rad]
 ## Výstupní proměnné:
 - `dims` - Struktura (Dict) s rozměry profilu a případně i s vypočtenými vlastnostmi.
 ## Příklad:

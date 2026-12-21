@@ -44,8 +44,9 @@ makedocs(
             "Plocha obecneho polygonu" => "profily/polygon2A.md",
             "Vzdalenost krajniho vlakna obecneho polygonu" => "profily/polygon2eonatoceni.md",
             "Prurezovy modul v ohybu obecneho polygonu" => "profily/polygon2prurezovymodulohyb.md",
-            "Kvadraticke momenty obecneho polygonu" => "profily/polygon2kvadratickymoment.md",
+            "Kvadraticke momenty obecneho polygonu" => "profily/polygon2I.md",
             "Teziste obecneho polygonu" => "profily/polygon2T.md",
+            "Rotace obecneho polygonu" => "profily/polygon2rotace.md",
         ],
         "Matematicke vypocty" => [
             "Vyhodnoceni vyrazu" => "matematika/vyhodnot_vyraz.md",

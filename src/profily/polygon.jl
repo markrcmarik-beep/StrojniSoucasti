@@ -1,4 +1,4 @@
-## ver: 2026-12-18
+## ver: 2026-12-20
 # Funkce: polygon()
 ## Autor: Martin
 #
@@ -14,47 +14,34 @@
 """
 $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "polygon.md"), String))
 """
-function polygon(body, vlastnost)
+function polygon(body::Tuple, args::String...)
     if body === nothing
         return nothing
-    end
-    if vlastnost === nothing
-        return nothing
+    elseif !(body isa Tuple)
+        throw(ArgumentError("Neplatný vstup: $body. Očekává se tuple polygonu."))
     end
 
-    is_point(p) = (p isa Tuple || p isa AbstractVector) && length(p) == 2
-
-    normalize_openings(otvory) = begin
-        if otvory isa AbstractMatrix
-            return (otvory,)
-        elseif otvory isa AbstractVector || otvory isa Tuple
-            isempty(otvory) && return ()
-            is_point(first(otvory)) && return (otvory,)
-            for otvor in otvory
-                if !(otvor isa AbstractVector || otvor isa AbstractMatrix || otvor isa Tuple)
-                    throw(ArgumentError(
-                        "Kazdy otvor musi byt polygon (vektor bodu nebo matice Nx2).",
-                    ))
-                end
-            end
-            return otvory
+    vlastnosti = ["A","T", "I", "Ix", "Iy", "Ixy", "Imin", "Imax", "J", "Jp", "Jt", 
+    "rmax", "i", "ix", "iy", "Sx", "Wo", "Wx", "Wy", "Wk", "Wt"]
+    for arg in args
+        if !(arg in vlastnosti)
+            throw(ArgumentError(
+                "Neplatny argument: $arg. Povolené hodnoty: $(join(vlastnosti, ", "))",
+            ))
         end
-        throw(ArgumentError("`otvory` musi byt polygon nebo kolekce polygonu."))
     end
-
-    if body isa NamedTuple{(:obrys, :otvory)}
-        return (
-            obrys = body.obrys,
-            otvory = normalize_openings(body.otvory),
-        )
-    elseif body isa AbstractVector || body isa AbstractMatrix
-        return (
-            obrys = body,
-            otvory = (),
-        )
+    obrys = body[1]
+    if length(body) > 1
+        otvory = body[2:end]
+    else
+        otvory = []
     end
+if args == "A"
+    hodn_A = StrojniSoucasti.polygon2A(obrys, otvory)
+    return hodn_A
+elseif args == "T"
+    hodn_T = StrojniSoucasti.polygon2T(obrys, otvory)
+    return hodn_T
+end
 
-    throw(ArgumentError(
-        "`body` musi byt polygon nebo NamedTuple s polozkami `obrys` a `otvory`.",
-    ))
 end

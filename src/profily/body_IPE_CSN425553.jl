@@ -89,7 +89,7 @@ function body_IPE_CSN425553(prof::IPE_CSN425553, uchyceni::String="ld", args...;
         A1,
     ]
     if natoceni != 0
-        obrys = rotuj_body(obrys, natoceni, S=S)
+        obrys = bSu2b(obrys, natoceni, S=S)
     end
     body = (obrys = obrys, otvory = ())
     return body

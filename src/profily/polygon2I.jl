@@ -1,9 +1,9 @@
-## ver: 2026-12-18
-# Funkce: polygon2kvadratickymoment()
+## ver: 2026-12-20
+# Funkce: polygon2I()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
-# StrojniSoucasti/src/profily/polygon2kvadratickymoment.jl
+# StrojniSoucasti/src/profily/polygon2I.jl
 ## Použité balíčky
 #
 ## Použité uživatelské funkce:
@@ -12,10 +12,10 @@
 ## Použité proměnné vnitřní:
 #
 """
-$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "polygon2kvadratickymoment.md"), String))
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "polygon2I.md"), String))
 """
 
-function polygon2kvadratickymoment(
+function polygon2I(
     body;
     include_centroid::Bool=false,
     include_rings::Bool=false,
@@ -72,7 +72,7 @@ function polygon2kvadratickymoment(
     elseif body isa AbstractVector || body isa AbstractMatrix
         ring_sums(body, +1), (body,)
     else
-        throw(MethodError(polygon2kvadratickymoment, (body,)))
+        throw(MethodError(polygon2I, (body,)))
     end
 
     iszero(sums.sum_cross) && throw(ArgumentError(

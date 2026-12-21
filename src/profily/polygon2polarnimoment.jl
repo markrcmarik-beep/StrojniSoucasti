@@ -20,7 +20,7 @@
 ## Použité balíčky:
 #
 ## Použité uživatelské funkce:
-# polygon2kvadratickymoment()
+# polygon2I()
 ## Příklad:
 #
 ###############################################################
@@ -32,12 +32,12 @@ function polygon2polarnimoment(body::Nothing)
 end
 
 function polygon2polarnimoment(body::Union{AbstractVector,AbstractMatrix})
-    m = polygon2kvadratickymoment(body)
+    m = polygon2I(body)
     return m.Ix + m.Iy
 end
 
 function polygon2polarnimoment(body::NamedTuple{(:obrys, :otvory)})
-    m = polygon2kvadratickymoment(body)
+    m = polygon2I(body)
     return m.Ix + m.Iy
 end
 
