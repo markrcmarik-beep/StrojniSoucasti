@@ -1,4 +1,4 @@
-## ver: 2026-12-20
+## ver: 2026-12-21
 # Funkce: polygon()
 ## Autor: Martin
 #
@@ -19,7 +19,12 @@ function polygon(body::Tuple, args::String...)
         return nothing
     elseif !(body isa Tuple)
         throw(ArgumentError("Neplatný vstup: $body. Očekává se tuple polygonu."))
+    elseif polygon4test(body,2) == false # ověření, zda je vstupní tuple platným polygonem
+        throw(ArgumentError("Neplatný polygon: $body."))
+    elseif polynom4prunik(body) == false # ověření, zda polygon je průnikem
+        throw(ArgumentError("Polygon je průnikem: $body."))
     end
+
 
     vlastnosti = ["A","T", "I", "Ix", "Iy", "Ixy", "Imin", "Imax", "J", "Jp", "Jt", 
     "rmax", "i", "ix", "iy", "Sx", "Wo", "Wx", "Wy", "Wk", "Wt"]

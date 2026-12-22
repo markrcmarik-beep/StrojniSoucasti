@@ -1,4 +1,4 @@
-﻿# ver: 2026-12-20
+﻿# ver: 2026-12-21
 using Test
     ## --body--
     include("body_test/bdu2b_test.jl")
@@ -55,6 +55,8 @@ using Test
     include("profily_test/profilyvlcnixy_test.jl")
     include("profily_test/hrana_test.jl")
     include("profily_test/polygon2A_test.jl")
+    include("profily_test/polygon4test_test.jl")
+    include("profily_test/polygon4prunik_test.jl")
     #include("profily_test/polygon_test.jl")
     include("profily_test/polygon2I_test.jl")
     include("profily_test/polygon2T_test.jl")

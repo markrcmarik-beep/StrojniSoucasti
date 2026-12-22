@@ -95,6 +95,8 @@ include("profily/profilyIminmax.jl") # minimální a maximální kvadratický mo
 include("profily/torsion_J_TR4HR_numeric.jl") #
 include("profily/hrana.jl") # hrany
 include("profily/polygon_metrics.jl") # plocha, teziste, momenty setrvacnosti z obrysovych bodu
+include("profily/polygon4test.jl") # kontrola vstupni struktury polygonu
+include("profily/polygon4prunik.jl")
 include("profily/polygon2T.jl") # teziste polygonalniho prurezu
 include("profily/polygon2A.jl") # plocha obecneho tvaru z obrysovych bodu
 include("profily/polygon.jl") # souhrn vlastnosti polygonu

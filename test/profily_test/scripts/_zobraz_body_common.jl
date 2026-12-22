@@ -1,4 +1,5 @@
 # ver: 2026-05-17
+# Common functions for displaying profile points in test scripts.
 import Pkg
 using Printf
 
@@ -175,7 +176,7 @@ function spust_zobrazeni_body(;
         println("")
         println("Balicek Plots neni nainstalovany. Body jsou vypsane v konzoli.")
         println("Pro graf nainstaluj Plots (v tomto projektu) prikazem:")
-        println("  julia --project=. -e \"using Pkg; Pkg.add(\\\"Plots\\\")\"")
+        println("  julia --project=. -e \"using Pkg; Pkg.add(\"Plots\")\"")
         return nothing
     end
 
