@@ -1,4 +1,4 @@
-# ver: 2026-12-18
+# ver: 2026-12-22
 # skript pro sestavení dokumentace balíčku pomocí Documenter.jl
 using Documenter
 using StrojniSoucasti
@@ -29,6 +29,7 @@ makedocs(
         "Profily" => [
             "Prehled" => "profily/profily.md",
             "Profily - definice tvaru" => "profily/profiltvary.md",
+            "Nacteni databaze profilu" => "profily/_profilyNactiDB.md",
             "Profily - obecny vypocet" => "profily/profilyvlcn.md",
             "Plocha" => "profily/profilyvlcnS.md",
             "Kvadraticky moment" => "profily/profilyvlcnI.md",

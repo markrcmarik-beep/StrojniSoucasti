@@ -1,3 +1,4 @@
+## ver: 2026-12-22
 using Test
 using StrojniSoucasti, Unitful
 
@@ -12,8 +13,8 @@ using StrojniSoucasti, Unitful
     @test StrojniSoucasti.polygon2T([(0, 0), (4, 0), (0, 3)]) == (4 / 3, 1.0)
 
     body_s_otvorem = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [[(7, 4), (9, 4), (9, 6), (7, 6)]],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(7, 4), (9, 4), (9, 6), (7, 6)],
     )
     T_hole = StrojniSoucasti.polygon2T(body_s_otvorem)
     @test isapprox(T_hole[1], 4.875; atol=1e-12)

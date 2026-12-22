@@ -22,8 +22,9 @@ warpingem. Resi rovnici `Δφ = -2`, `φ = 0` na obvodu, a z ni urci
 `Wk = 2∫φ dA / max(√((∂φ/∂x)^2 + (∂φ/∂y)^2))` metodou konecnych
 diferenci na pravidelne siti.
 
-`body` muze byt polygon (vektor bodu nebo matice Nx2), pripadne named tuple
-`(obrys=..., otvory=...)`. Vstup muze pouzivat ciselne souradnice nebo
+`body` muze byt polygon (vektor bodu, tuple bodu nebo matice Nx2), pripadne
+kolekce polygonu `(obrys, otvor1, otvor2, ...)`, kde prvni polygon je obrys a
+dalsi jsou volitelne otvory. Vstup muze pouzivat ciselne souradnice nebo
 jednotky Unitful. `resolution` urcuje pocet sitovych uzlu na delsi strane
 obalkoveho obdelniku; zvysenim rozliseni lze overit konvergenci.
 

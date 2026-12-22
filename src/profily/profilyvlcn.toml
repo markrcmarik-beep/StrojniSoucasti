@@ -3,6 +3,15 @@ schema_version = "1.0.0"
 # "le" "<=" - znamená less than or equal („menší nebo rovno“)
 # "gt" ">" - znamená greater than („větší než“)
 # "ge" ">=" - znamená greater than or equal („větší nebo rovno“)
+[OBECNE]
+"I_(Ix,Iy,Ixy,angle)" = "(Ix + Iy)/2 + (Ix - Iy)/2 * cos(2*angle) + Ixy * sin(2*angle)"
+"I_(Ix,Iy,Ixy,angle)_text" = "(Ix + Iy)/2 + (Ix - Iy)/2 * cos(2*angle) + Ixy * sin(2*angle)"
+"Ixy_(Ix,Iy,Ixy,angle)" = "(Ix - Iy)/2 * sin(2*angle) + Ixy * cos(2*angle)"
+"Ixy_(Ix,Iy,Ixy,angle)_text" = "(Ix - Iy)/2 * sin(2*angle) + Ixy * cos(2*angle)"
+"Imin_(Ix,Iy,Ixy)" = "(Ix + Iy)/2 - sqrt(((Ix - Iy)/2)^2 + Ixy^2)"
+"Imin_(Ix,Iy,Ixy)_text" = "(Ix + Iy)/2 - sqrt( ((Ix - Iy)/2)^2 + Ixy^2 )"
+"Imax_(Ix,Iy,Ixy)" = "(Ix + Iy)/2 + sqrt(((Ix - Iy)/2)^2 + Ixy^2)"
+"Imax_(Ix,Iy,Ixy)_text" = "(Ix + Iy)/2 + sqrt( ((Ix - Iy)/2)^2 + Ixy^2 )"
 
 [PLO_OBD_4HR]
 "S_(a)" = "a^2"

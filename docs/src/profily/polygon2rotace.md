@@ -8,12 +8,12 @@ Funkce podporuje jednoduchý polygon i těžištěový průřez složený z vně
 ## Vzor:
 rotovany = polygon2rotace(body, natoceni; S=(sx, sy))
 ## Vstupní proměnné:
-- `body` - jeden z podporovaných tvarů:
+- `body` - jeden nebo více polygonů (skupin bodů):
    - vektor bodů polygonu `[(x1, y1), (x2, y2), ...]`,
    - vektor vektorů `[[x1, y1], [x2, y2], ...]`,
    - matice `Nx2`,
    - tuple bodů polygonu,
-   - pojmenovaná struktura `(obrys = ..., otvory = ...)`.
+   - `Tuple` nebo vektor více skupin bodů `(obrys, otvor1, otvor2, ...)` nebo `[obrys, otvor1, otvor2, ...]`, kde první skupina je obrys a případné další skupiny jsou otvory.
 - `natoceni` - úhel rotace v radiánech.
 - `S` - střed rotace; výchozí hodnota je `(0, 0)`.
 ## Výstupní proměnné:

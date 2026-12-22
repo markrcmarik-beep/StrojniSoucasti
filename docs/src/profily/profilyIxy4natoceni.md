@@ -3,7 +3,7 @@
 ## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
-Výpočet deviačního kvadratického momentu `Ixy` pro dané natočení souřadnicového systému z momentů `Ix`, `Iy` a deviačního momentu `Ixy` v základní poloze.
+Výpočet deviačního kvadratického momentu `Ixy` pro dané natočení souřadnicového systému z momentů `Ix`, `Iy` a deviačního momentu `Ixy` v základní poloze. Výpočetní vzorec a jeho textový zápis se načítají ze souboru `profilyvlcn.toml`.
 ## Vzor:
 (Ixy_hod, Ixy_vzorec) = profilyIxy4natoceni(Ix, Iy, Ixy, natoceni, text)
 ## Vstupní proměnné:

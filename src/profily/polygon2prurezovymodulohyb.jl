@@ -18,8 +18,9 @@ Vypocita elasticke prurezove moduly pro samostatny ohybovy moment kolem os x a y
 Zahrnuje deviační kvadratický moment, a proto funguje také pro nesymetrické
 prurezy, jejichz osy x a y nejsou hlavni.
 
-`body` muze byt polygon (vektor bodu nebo matice Nx2), pripadne named tuple
-`(obrys=..., otvory=...)`. Vysledek je `NamedTuple` s polozkami `Wx`, `Wy`,
+`body` muze byt polygon (vektor bodu, tuple bodu nebo matice Nx2), pripadne
+kolekce polygonu `(obrys, otvor1, otvor2, ...)`, kde prvni polygon je obrys a
+dalsi jsou volitelne otvory. Vysledek je `NamedTuple` s polozkami `Wx`, `Wy`,
 `Wx_tension`, `Wx_compression`, `Wy_tension` a `Wy_compression`. `Wx` a `Wy`
 jsou mensi moduly pro kladny smer prislusneho momentu; jednotky jsou delka na
 treti. Pro vstup `nothing` funkce vrati `nothing`.

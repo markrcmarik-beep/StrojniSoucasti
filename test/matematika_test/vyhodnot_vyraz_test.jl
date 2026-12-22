@@ -1,4 +1,4 @@
-# ver: 2026-12-05
+# ver: 2026-12-22
 # Test script for vyhodnot_vyraz.jl
 using StrojniSoucasti, Test
 
@@ -7,6 +7,7 @@ using StrojniSoucasti, Test
     @testset "Arithmetic operations" begin
         data = Dict(:a => 10, :b => 5, :c => 2.0)
         @test StrojniSoucasti.vyhodnot_vyraz("a + b", data) == 15
+        @test StrojniSoucasti.vyhodnot_vyraz("a + b + c", data) == 17.0
         @test StrojniSoucasti.vyhodnot_vyraz("a - b", data) == 5
         @test StrojniSoucasti.vyhodnot_vyraz("a * b", data) == 50
         @test StrojniSoucasti.vyhodnot_vyraz("a / b", data) == 2.0

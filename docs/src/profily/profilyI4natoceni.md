@@ -3,7 +3,7 @@
 ## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
-Výpočet kvadratického momentu průřezu `I` pro dané natočení souřadnicového systému z momentů `Ix`, `Iy` a deviačního momentu `Ixy` v základní poloze.
+Výpočet kvadratického momentu průřezu `I` pro dané natočení souřadnicového systému z momentů `Ix`, `Iy` a deviačního momentu `Ixy` v základní poloze. Výpočetní vzorec a jeho textový zápis se načítají ze souboru `profilyvlcn.toml`.
 ## Vzor:
 (I_hod, I_vzorec) = profilyI4natoceni(Ix, Iy, Ixy, natoceni, text)
 ## Vstupní proměnné:

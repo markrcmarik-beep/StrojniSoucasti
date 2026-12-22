@@ -1,13 +1,13 @@
-# ver: 2026-11-14
+# ver: 2026-12-22
 ## Funkce: _materialyNactiDB()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # balicek/src/materialy/_materialyNactiDB.jl
 ## Použité balíčky:
-# TOML
+# DBInterface
 ## Použité uživatelské funkce:
-# materialytypes.jl, materialyCSNocel.toml
+#
 ###############################################################
 ## Použité proměnné vnitřní:
 #

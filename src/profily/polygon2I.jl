@@ -21,26 +21,17 @@ function polygon2I(
     include_rings::Bool=false,
 )
     body === nothing && return nothing
+    if polygon4test(body, 2) == false
+        throw(ArgumentError("`body` musi byt polygon nebo kolekce polygonu (obrys a volitelne otvory)."))
+    elseif polygon4prunik(body) == false
+        throw(ArgumentError("Polygon je prunikovy, tj. obsahuje prunikove body."))
+    end
 
     is_point(p) = (p isa Tuple || p isa AbstractVector) && length(p) == 2
-
-    normalize_openings(otvory) = begin
-        if otvory isa AbstractMatrix
-            return (otvory,)
-        elseif otvory isa AbstractVector || otvory isa Tuple
-            isempty(otvory) && return ()
-            is_point(first(otvory)) && return (otvory,)
-            for otvor in otvory
-                if !(otvor isa AbstractVector || otvor isa AbstractMatrix || otvor isa Tuple)
-                    throw(ArgumentError(
-                        "Kazdy otvor musi byt polygon (vektor bodu nebo matice Nx2).",
-                    ))
-                end
-            end
-            return otvory
-        end
-        throw(ArgumentError("`otvory` musi byt polygon nebo kolekce polygonu."))
-    end
+    is_polygon(p) =
+        p isa AbstractMatrix ||
+        ((p isa AbstractVector || p isa Tuple) && length(p) >= 3 && all(is_point, p))
+    to_polygon(p) = p isa Tuple ? collect(p) : p
 
     ring_sums(ring, role_sign::Int) = begin
         raw = polygon_metrics(ring; include_sums=true).sums
@@ -62,18 +53,23 @@ function polygon2I(
         sum_iy0 = a.sum_iy0 + b.sum_iy0,
     )
 
-    sums, rings = if body isa NamedTuple{(:obrys, :otvory)}
-        total = ring_sums(body.obrys, +1)
-        openings = normalize_openings(body.otvory)
-        for otvor in openings
-            total = combine_sums(total, ring_sums(otvor, -1))
-        end
-        total, (body.obrys, openings...)
-    elseif body isa AbstractVector || body isa AbstractMatrix
-        ring_sums(body, +1), (body,)
-    else
-        throw(MethodError(polygon2I, (body,)))
+    isempty(body) && throw(ArgumentError(
+        "`body` musi byt polygon nebo kolekce polygonu (obrys a volitelne otvory).",
+    ))
+
+    polygons = is_polygon(body) ? (body,) : body
+    for ring in polygons
+        is_polygon(ring) || throw(ArgumentError(
+            "Kazdy polygon musi byt vektor bodu, tuple bodu nebo matice Nx2.",
+        ))
     end
+    rings = Tuple(to_polygon(ring) for ring in polygons)
+
+    total = ring_sums(first(rings), +1)
+    for otvor in Iterators.drop(rings, 1)
+        total = combine_sums(total, ring_sums(otvor, -1))
+    end
+    sums = total
 
     iszero(sums.sum_cross) && throw(ArgumentError(
         "Degenerovany prurez: plocha vychazi nulova.",

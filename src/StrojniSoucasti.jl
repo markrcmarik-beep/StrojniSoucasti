@@ -4,7 +4,7 @@
 # Balíček StrojniSoucasti obsahuje funkce pro výpočet namáhání
 # strojních součástí v tahu, tlaku, krutu, střihu, ohybu,
 # kombinovaně a na otlačení.
-# ver: 2026-12-20
+# ver: 2026-12-22
 ## Autor: Martin
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/StrojniSoucasti.jl
@@ -69,6 +69,7 @@ include("namahani/namahaniotl.jl") # namáhání otlačením
 include("namahani/namahaniotltext.jl") # textový výpis namáhání otlačením
 ## --- profily ---
 include("profily/body_drazka4pero.jl")
+include("profily/_profilyNactiDB.jl")
 include("profily/profil_TR4HR_CSN425720.jl") # profily TR4HR dle CSN 42 5720
 include("profily/body_TR4HR_CSN425720.jl")
 include("profily/profil_I_common.jl") # sdilene helpery pro I/IPE profily

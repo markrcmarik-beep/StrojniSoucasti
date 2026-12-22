@@ -36,7 +36,6 @@
 
 function body_drazka4pero(prof, uchyceni::String="stred", args...; natoceni = 0)
     obrys = ()
-    otvory = ()
     if !(uchyceni in ["teziste", "stred"])
         throw(ArgumentError("Neplatné uchycení: $uchyceni. Povolené hodnoty 
             jsou: \"teziste\", \"stred\"."))
@@ -128,6 +127,6 @@ function body_drazka4pero(prof, uchyceni::String="stred", args...; natoceni = 0)
         end
         # pro uchycení v těžišti je třeba posouvat body
     end
-    body = (obrys = obrys, otvory = otvory)
+    body = isempty(obrys) ? () : (obrys,)
     return body
 end

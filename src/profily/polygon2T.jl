@@ -1,4 +1,4 @@
-## ver: 2026-12-18
+## ver: 2026-12-22
 # Funkce: polygon2T()
 ## Autor: Martin
 #
@@ -16,51 +16,51 @@ $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "polygon2T.md"),
 """
 function polygon2T(body)
     body === nothing && return nothing
+    if polygon4test(body, 2) == false
+        throw(ArgumentError("`body` musi byt polygon nebo kolekce polygonu (obrys a volitelne otvory)."))
+    elseif polygon4prunik(body) == false
+        throw(ArgumentError("Polygon je prunikovy, tj. obsahuje prunikove body."))
+    end
 
     is_point(point) =
         (point isa Tuple || point isa AbstractVector) && length(point) == 2
+    is_polygon(polygon) =
+        polygon isa AbstractMatrix ||
+        ((polygon isa AbstractVector || polygon isa Tuple) &&
+         length(polygon) >= 3 && all(is_point, polygon))
+    to_polygon(polygon) = polygon isa Tuple ? collect(polygon) : polygon
 
-    normalize_openings(openings) = begin
-        if openings isa AbstractMatrix
-            return (openings,)
-        elseif openings isa AbstractVector || openings isa Tuple
-            isempty(openings) && return ()
-            is_point(first(openings)) && return (openings,)
-            for opening in openings
-                if !(opening isa AbstractVector || opening isa AbstractMatrix || opening isa Tuple)
-                    throw(ArgumentError(
-                        "Kazdy otvor musi byt polygon (vektor bodu nebo matice Nx2).",
-                    ))
-                end
-            end
-            return openings
-        end
-        throw(ArgumentError("`otvory` musi byt polygon nebo kolekce polygonu."))
-    end
-
-    if body isa AbstractVector || body isa AbstractMatrix
-        metrics = polygon_metrics(body)
-        return metrics.cx, metrics.cy
-    elseif body isa NamedTuple{(:obrys, :otvory)}
-        outer = polygon_metrics(body.obrys)
-        area = outer.S
-        x_moment = outer.S * outer.cx
-        y_moment = outer.S * outer.cy
-
-        for opening in normalize_openings(body.otvory)
-            opening_metrics = polygon_metrics(opening)
-            area -= opening_metrics.S
-            x_moment -= opening_metrics.S * opening_metrics.cx
-            y_moment -= opening_metrics.S * opening_metrics.cy
-        end
-
-        area > zero(area) || throw(ArgumentError(
-            "Neplatny prurez: plocha obrysu musi byt vetsi nez soucet ploch otvoru.",
+    if !(body isa AbstractVector || body isa AbstractMatrix || body isa Tuple) || isempty(body)
+        throw(ArgumentError(
+            "`body` musi byt polygon nebo kolekce polygonu (obrys a volitelne otvory).",
         ))
-        return x_moment / area, y_moment / area
     end
 
-    throw(ArgumentError(
-        "`body` musi byt polygon nebo NamedTuple s polozkami `obrys` a `otvory`.",
+    polygons = is_polygon(body) ? (body,) : body
+    for ring in polygons
+        is_polygon(ring) || throw(ArgumentError(
+            "Kazdy polygon musi byt vektor bodu, tuple bodu nebo matice Nx2.",
+        ))
+    end
+
+    outer = polygon_metrics(to_polygon(first(polygons)))
+    if length(polygons) == 1
+        return outer.cx, outer.cy
+    end
+
+    area = outer.S
+    x_moment = outer.S * outer.cx
+    y_moment = outer.S * outer.cy
+
+    for opening in Iterators.drop(polygons, 1)
+        opening_metrics = polygon_metrics(to_polygon(opening))
+        area -= opening_metrics.S
+        x_moment -= opening_metrics.S * opening_metrics.cx
+        y_moment -= opening_metrics.S * opening_metrics.cy
+    end
+
+    area > zero(area) || throw(ArgumentError(
+        "Neplatny prurez: plocha obrysu musi byt vetsi nez soucet ploch otvoru.",
     ))
+    return x_moment / area, y_moment / area
 end

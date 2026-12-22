@@ -10,11 +10,11 @@ T = polygon2T(body)
 
 `body` může být:
 
-- polygon jako vektor bodů `(x, y)` nebo `[x, y]`,
+- polygon jako vektor bodů `(x, y)` nebo `[x, y]`, případně `Tuple` bodů,
 - matice bodů `Nx2`,
-- pojmenovaná struktura `(obrys=..., otvory=...)`.
+- `Tuple` nebo vektor více skupin bodů `(obrys, otvor1, otvor2, ...)` nebo `[obrys, otvor1, otvor2, ...]`, kde první skupina je obrys a případné další skupiny jsou otvory.
 
-`otvory` může obsahovat jeden polygon, matici `Nx2`, nebo kolekci polygonů. Pořadí vrcholů může být po směru i proti směru hodinových ručiček. Souřadnice mohou používat jednotky `Unitful`.
+Pořadí vrcholů může být po směru i proti směru hodinových ručiček. Souřadnice mohou používat jednotky `Unitful`.
 
 ### Výstup
 
@@ -27,8 +27,8 @@ body = [(0, 0), (4, 0), (4, 3), (0, 3)]
 T = polygon2T(body) # (2.0, 1.5)
 
 body_s_otvorem = (
-    obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-    otvory = [[(7, 4), (9, 4), (9, 6), (7, 6)]],
+    [(0, 0), (10, 0), (10, 10), (0, 10)],
+    [(7, 4), (9, 4), (9, 6), (7, 6)],
 )
 T = polygon2T(body_s_otvorem) # (4.875, 5.0)
 ```

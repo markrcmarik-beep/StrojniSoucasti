@@ -23,13 +23,11 @@ end
     @test prof !== nothing
 
     body = StrojniSoucasti.body_I_CSN425550(prof, "ld")
-    @test body isa NamedTuple
-    @test haskey(body, :obrys)
-    @test haskey(body, :otvory)
-    @test length(body.obrys) > 100
-    @test isempty(body.otvory)
+    @test body isa Tuple
+    @test length(body) == 1
+    @test length(body[1]) > 100
 
-    xmin, xmax, ymin, ymax = _bbox(body.obrys)
+    xmin, xmax, ymin, ymax = _bbox(body[1])
     @test isapprox(xmin, 0.0; atol=1e-9)
     @test isapprox(xmax, prof.b; atol=1e-9)
     @test isapprox(ymin, 0.0; atol=1e-9)
@@ -38,7 +36,7 @@ end
 
 @testset "body_I_CSN425550 - uchyceni posunuje stejne body" begin
     prof = StrojniSoucasti.profil_I_CSN425550("I 100")
-    base = StrojniSoucasti.body_I_CSN425550(prof, "ld").obrys
+    base = StrojniSoucasti.body_I_CSN425550(prof, "ld")[1]
 
     by_anchor = Dict(
         "stred" => (-prof.b / 2, -prof.h / 2),
@@ -48,7 +46,7 @@ end
     )
 
     for (uchyceni, (dx, dy)) in by_anchor
-        shifted = StrojniSoucasti.body_I_CSN425550(prof, uchyceni).obrys
+        shifted = StrojniSoucasti.body_I_CSN425550(prof, uchyceni)[1]
         _assert_shifted_shape(base, shifted, dx, dy)
     end
 end

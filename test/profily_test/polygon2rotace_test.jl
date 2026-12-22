@@ -35,16 +35,15 @@ using StrojniSoucasti, Unitful
     @test isapprox(rotated_u[2][2], 4.0u"mm"; atol=1e-12u"mm")
 
     section = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [
-            [(3, 3), (7, 3), (7, 7), (3, 7)],
-        ],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(3, 3), (7, 3), (7, 7), (3, 7)],
     )
     rotated_section = StrojniSoucasti.polygon2rotace(section, pi / 2)
-    @test rotated_section.obrys[2][1] ≈ 0.0 atol=1e-12
-    @test rotated_section.obrys[2][2] ≈ 10.0 atol=1e-12
-    @test rotated_section.otvory[1][1][1] ≈ -3.0 atol=1e-12
-    @test rotated_section.otvory[1][1][2] ≈ 3.0 atol=1e-12
+    @test rotated_section isa Tuple
+    @test rotated_section[1][2][1] ≈ 0.0 atol=1e-12
+    @test rotated_section[1][2][2] ≈ 10.0 atol=1e-12
+    @test rotated_section[2][1][1] ≈ -3.0 atol=1e-12
+    @test rotated_section[2][1][2] ≈ 3.0 atol=1e-12
 
     tuple_points = ((0, 0), (4, 0), (4, 3))
     rotated_tuple = StrojniSoucasti.polygon2rotace(tuple_points, pi / 2)

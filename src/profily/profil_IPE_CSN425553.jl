@@ -1,8 +1,8 @@
 ## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
-# Vrátí IPE_CSN425553 struct s vlastnostmi IPE profilu z databaze CSN425553.
-# ver: 2026-09-22
+# Vrátí IPE_CSN425553 struct s vlastnostmi IPE profilu z profily.db.
+# ver: 2026-12-22
 ## Funkce: profil_IPE_CSN425553()
 ## Autor: Martin
 #
@@ -88,7 +88,7 @@
 #   .T_unit::String: jednotka pro souřadnice těžiště (x, y)
 #   .T_info::String: popis souřadnic těžiště (x, y)
 ## Použité balíčky:
-# TOML
+# SQLite, DBInterface
 ## Použité uživatelské funkce:
 #
 ## Příklad:
@@ -96,8 +96,6 @@
 # println(prof.h)  # 100.0
 # println(prof.b)  # 55.0
 ###############################################################
-
-using TOML
 
 isdefined(@__MODULE__, :_profil_i_key_candidates)
 
@@ -175,8 +173,6 @@ struct IPE_CSN425553
     T_info::String
 end
 
-const IPE_DB_CSN425553 = TOML.parsefile(joinpath(cesta_profily, "profil_IPE_CSN425553.toml"))
-
 function profil_IPE_CSN425553(name::AbstractString)::Union{IPE_CSN425553, Nothing}
     s = uppercase(strip(name))
     s = replace(s, r"\s+" => "")
@@ -185,9 +181,8 @@ function profil_IPE_CSN425553(name::AbstractString)::Union{IPE_CSN425553, Nothin
     m === nothing && return nothing
 
     size_raw = String(m.captures[1])
-    key_candidates = _profil_i_key_candidates("IPE", size_raw)
-
-    row, key = _profil_i_find_row(IPE_DB_CSN425553, key_candidates)
+    key = string("IPE", _profil_i_num_key(parse(Float64, size_raw)))
+    row = _profilyNactiDB("IPE", key)
     row === nothing && return nothing
 
     size_part = key[4:end]

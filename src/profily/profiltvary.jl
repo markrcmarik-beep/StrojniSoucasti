@@ -70,7 +70,9 @@ function profiltvary(inputStr::AbstractString)
                 D = parse(Float64, m.captures[1])
                 dims[:info] = "KR"
                 dims[:D] = D * u"mm"
+                dims[:D_unit] = "mm"
                 dims[:d] = 0 * u"mm" # d je nulové pro plný kruh
+                dims[:d_unit] = "mm"
                 dims[:standard] = "ČSN"
                 dims[:material] = nothing
                 return true
@@ -130,13 +132,19 @@ function profiltvary(inputStr::AbstractString)
             end
         ),
         # -------------------------------------------------------
-        # I/IPE : I{n} , IPE{n}
+        # I / IPE : I{n} , IPE{n}
         # -------------------------------------------------------
         (
             r"^(I|IPE)(\d+(?:\.\d+)?)$",
             function (m)
                 serie = String(m.captures[1])
-                A = serie == "IPE" ? profil_IPE_CSN425553(s) : profil_I_CSN425550(s)
+                A = if serie == "IPE"
+                    profil_IPE_CSN425553(s)
+                elseif serie == "I"
+                    profil_I_CSN425550(s)
+                else
+                    nothing
+                end
                 A === nothing && return false
                 dims[:info] = "I"
                 dims[:serie] = A.serie

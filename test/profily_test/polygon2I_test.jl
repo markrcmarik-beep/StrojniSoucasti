@@ -49,8 +49,8 @@ using StrojniSoucasti, Unitful
     @testset "Polygon s otvory" begin
         # Obrys + jeden otvor (soustredny ctverec)
         body_s_otvorem = (
-            obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-            otvory = [[(3, 3), (7, 3), (7, 7), (3, 7)]],
+            [(0, 0), (10, 0), (10, 10), (0, 10)],
+            [(3, 3), (7, 3), (7, 7), (3, 7)],
         )
         # Ix = 10*10^3/12 - 4*4^3/12 = 833.333 - 21.333 = 812
         M6 = StrojniSoucasti.polygon2I(body_s_otvorem)
@@ -59,20 +59,17 @@ using StrojniSoucasti, Unitful
 
         # Obrys + vice otvoru
         body_s_vice_otvory = (
-            obrys = [(0, 0), (10, 0), (10, 8), (0, 8)],
-            otvory = [
-                [(1, 1), (3, 1), (3, 3), (1, 3)],
-                [(7, 5), (9, 5), (9, 7), (7, 7)],
-            ],
+            [(0, 0), (10, 0), (10, 8), (0, 8)],
+            [(1, 1), (3, 1), (3, 3), (1, 3)],
+            [(7, 5), (9, 5), (9, 7), (7, 7)],
         )
         M7 = StrojniSoucasti.polygon2I(body_s_vice_otvory)
         @test isapprox(M7.Ix, 392.0; atol=1e-9)
         @test isapprox(M7.Iy, 592.0; atol=1e-9)
 
-        # Polygon s prazdnym seznamem otvoru
+        # Pouze obrys v tuple (bez otvoru)
         body_s_prazdnym_otvorem = (
-            obrys = [(0, 0), (4, 0), (4, 3), (0, 3)],
-            otvory = [],
+            [(0, 0), (4, 0), (4, 3), (0, 3)],
         )
         M8 = StrojniSoucasti.polygon2I(body_s_prazdnym_otvorem)
         @test M8.Ix == 9.0
@@ -93,11 +90,11 @@ using StrojniSoucasti, Unitful
         @test_throws ArgumentError StrojniSoucasti.polygon2I([(0, 0), (1, 0)])
         @test_throws ArgumentError StrojniSoucasti.polygon2I([0 0 0; 1 1 1; 2 2 2])
         @test_throws ArgumentError StrojniSoucasti.polygon2I([(0, 0), (1, 0), (2, 0)]) # Degenerovany
-        body_bad_hole = (obrys = [(0,0),(10,0),(10,10),(0,10)], otvory = [1, 2, 3])
+        body_bad_hole = ([(0,0),(10,0),(10,10),(0,10)], [1, 2, 3])
         @test_throws ArgumentError StrojniSoucasti.polygon2I(body_bad_hole)
-        body_negative_area = (obrys = [(0,0),(1,0),(1,1),(0,1)], otvory = [[(-1,-1),(2,-1),(2,2),(-1,2)]])
+        body_negative_area = ([(0,0),(1,0),(1,1),(0,1)], [(-1,-1),(2,-1),(2,2),(-1,2)])
         @test_throws ArgumentError StrojniSoucasti.polygon2I(body_negative_area)
-        @test_throws MethodError StrojniSoucasti.polygon2I("not a polygon")
+        @test_throws ArgumentError StrojniSoucasti.polygon2I("not a polygon")
     end
 end
 

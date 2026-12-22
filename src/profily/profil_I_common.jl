@@ -1,7 +1,7 @@
 ## Funkce Julia v1.12
 ###############################################################
 ## Popis funkce:
-# Sdilene pomocne funkce pro nacitani I/IPE profilu z TOML tabulek.
+# Sdilene pomocne funkce pro normalizaci oznaceni profilu I/IPE.
 # ver: 2026-04-17
 ## Cesta uvnitr balicku:
 # balicek/src/profily/profil_I_common.jl

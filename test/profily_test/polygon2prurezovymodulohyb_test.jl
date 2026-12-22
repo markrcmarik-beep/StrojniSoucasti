@@ -47,8 +47,8 @@ using StrojniSoucasti, Unitful
 
     # Otvor se odečte od těžiště a momentů; krajní vlákna určuje vnější obrys.
     body_s_otvorem = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [[(3, 3), (7, 3), (7, 7), (3, 7)]],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(3, 3), (7, 3), (7, 7), (3, 7)],
     )
     W_hole = StrojniSoucasti.polygon2prurezovymodulohyb(body_s_otvorem)
     @test W_hole.Wx == 812 / 5

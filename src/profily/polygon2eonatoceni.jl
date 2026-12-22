@@ -16,6 +16,11 @@ $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "polygon2eonatoc
 """
 function polygon2eonatoceni(body, natoceni=0)
     body === nothing && return nothing
+    if polygon4test(body, 2) == false
+        throw(ArgumentError("`body` musi byt polygon nebo kolekce polygonu (obrys a volitelne otvory)."))
+    elseif polygon4prunik(body) == false
+        throw(ArgumentError("Polygon je prunikovy, tj. obsahuje prunikove body."))
+    end
 
     max_eo(points, cx, cy, angle) = begin
         sa = sin(angle)
@@ -29,18 +34,38 @@ function polygon2eonatoceni(body, natoceni=0)
         max_projection
     end
 
-    if body isa AbstractVector || body isa AbstractMatrix
-        metrics = polygon_metrics(body; include_points=true)
-        angle = mod(natoceni, 2*pi)
+    is_point(point) =
+        (point isa Tuple || point isa AbstractVector) && length(point) == 2
+    is_polygon(polygon) =
+        polygon isa AbstractMatrix ||
+        ((polygon isa AbstractVector || polygon isa Tuple) &&
+         length(polygon) >= 3 && all(is_point, polygon))
+    to_polygon(polygon) = polygon isa Tuple ? collect(polygon) : polygon
+
+    if !(body isa AbstractVector || body isa AbstractMatrix || body isa Tuple) || isempty(body)
+        throw(ArgumentError(
+            "`body` musi byt polygon nebo kolekce polygonu (obrys a volitelne otvory).",
+        ))
+    end
+
+    polygons = is_polygon(body) ? (body,) : body
+    for ring in polygons
+        is_polygon(ring) || throw(ArgumentError(
+            "Kazdy polygon musi byt vektor bodu, tuple bodu nebo matice Nx2.",
+        ))
+    end
+
+    angle = mod(natoceni, 2*pi)
+    if length(polygons) == 1
+        metrics = polygon_metrics(to_polygon(first(polygons)); include_points=true)
         eo = max_eo(metrics.points, metrics.cx, metrics.cy, angle)
-    elseif body isa NamedTuple{(:obrys, :otvory)}
+    else
         metrics = polygon2I(
             body;
             include_centroid=true,
             include_rings=true,
         )
         cx, cy = metrics.cx, metrics.cy
-        angle = mod(natoceni, 2*pi)
         outer_points = polygon_metrics(first(metrics.rings); include_points=true).points
         eo = max_eo(outer_points, cx, cy, angle)
         for ring in Iterators.drop(metrics.rings, 1)
@@ -48,10 +73,6 @@ function polygon2eonatoceni(body, natoceni=0)
             eo_ring = max_eo(ring_points, cx, cy, angle)
             eo_ring > eo && (eo = eo_ring)
         end
-    else
-        throw(ArgumentError(
-            "`body` musi byt polygon (vektor bodu nebo matice Nx2) nebo NamedTuple (obrys, otvory).",
-        ))
     end
 
     iszero(eo) && throw(ArgumentError(

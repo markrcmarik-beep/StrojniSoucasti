@@ -154,9 +154,8 @@ function spust_zobrazeni_body(;
     else
         body_funkce(prof, uchyceni)
     end
-    obrys = body.obrys
-    otvory_raw = hasproperty(body, :otvory) ? body.otvory : ()
-    otvory = _normalizuj_otvory(otvory_raw)
+    obrys = body[1]
+    otvory = length(body) > 1 ? body[2:end] : ()
 
     println("Profil: ", prof.name)
     println("Uchyceni: ", uchyceni)

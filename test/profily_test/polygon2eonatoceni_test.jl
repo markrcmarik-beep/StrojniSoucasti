@@ -33,28 +33,25 @@ using StrojniSoucasti, Unitful
 
     # Polygon s otvory
     body_s_otvorem = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [[(7, 4), (9, 4), (9, 6), (7, 6)]],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(7, 4), (9, 4), (9, 6), (7, 6)],
     )
     @test StrojniSoucasti.polygon2eonatoceni(body_s_otvorem, 0) == 5.0
     @test isapprox(StrojniSoucasti.polygon2eonatoceni(body_s_otvorem, pi/2), 41 / 8; atol=1e-12)
 
     # Polygon s vice otvory
     body_s_vice_otvory = (
-        obrys = [(0, 0), (10, 0), (10, 8), (0, 8)],
-        otvory = [
-            [(1, 1), (3, 1), (3, 3), (1, 3)],
-            [(7, 5), (9, 5), (9, 7), (7, 7)],
-        ],
+        [(0, 0), (10, 0), (10, 8), (0, 8)],
+        [(1, 1), (3, 1), (3, 3), (1, 3)],
+        [(7, 5), (9, 5), (9, 7), (7, 7)],
     )
     # teziste (5, 4)
     @test isapprox(StrojniSoucasti.polygon2eonatoceni(body_s_vice_otvory, 0), 4.0; atol=1e-12)
     @test isapprox(StrojniSoucasti.polygon2eonatoceni(body_s_vice_otvory, pi/2), 5.0; atol=1e-12)
 
-    # Polygon s prazdnym seznamem otvoru
+    # Pouze obrys v tuple (bez otvoru)
     body_s_prazdnym_otvorem = (
-        obrys = [(0, 0), (4, 0), (4, 3), (0, 3)],
-        otvory = [],
+        [(0, 0), (4, 0), (4, 3), (0, 3)],
     )
     @test StrojniSoucasti.polygon2eonatoceni(body_s_prazdnym_otvorem) == 1.5
 
@@ -77,8 +74,8 @@ using StrojniSoucasti, Unitful
     @test_throws ArgumentError StrojniSoucasti.polygon2eonatoceni([0 0 0; 1 1 1; 2 2 2])
     @test_throws ArgumentError StrojniSoucasti.polygon2eonatoceni([(0, 0), (1, 0), (2, 0)])
     body_bad_hole = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [1, 2, 3],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [1, 2, 3],
     )
     @test_throws ArgumentError StrojniSoucasti.polygon2eonatoceni(body_bad_hole)
     @test_throws ArgumentError StrojniSoucasti.polygon2eonatoceni("not a polygon")

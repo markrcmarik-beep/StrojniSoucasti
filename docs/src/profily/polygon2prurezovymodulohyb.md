@@ -6,7 +6,7 @@ Vypočítá elastický průřezový modul při samostatném ohybovém momentu ko
 W = polygon2prurezovymodulohyb(body)
 ```
 
-`body` může být vektor bodů, matice `Nx2` nebo pojmenovaná struktura `(obrys=..., otvory=...)`. Jednotky `Unitful` se zachovají. Pro `nothing` vrátí funkce `nothing`.
+`body` může být vektor bodů, `Tuple` bodů, matice `Nx2` nebo kolekce polygonů `(obrys, otvor1, otvor2, ...)`, kde první polygon je obrys a další jsou volitelné otvory. Jednotky `Unitful` se zachovají. Pro `nothing` vrátí funkce `nothing`.
 
 Výsledkem je `NamedTuple`:
 

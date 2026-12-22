@@ -5,17 +5,25 @@
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/polygon4prunik.jl
 ## Použité balíčky
+# Unitful
 #
 ## Použité uživatelské funkce:
 #
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+using Unitful
+
 """
 $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "polygon4prunik.md"), String))
 """
 function polygon4prunik(body)
     polygon4test(body) || return false
+
+    is_real_coord(coordinate) =
+        (coordinate isa Real ||
+         (coordinate isa Unitful.AbstractQuantity && Unitful.ustrip(coordinate) isa Real)) &&
+        isfinite(coordinate)
 
     is_point(point) =
         (point isa Tuple || point isa AbstractVector) && length(point) == 2
@@ -60,8 +68,7 @@ function polygon4prunik(body)
             [(point[1], point[2]) for point in polygon]
         end
 
-        all(coordinate -> coordinate isa Real && isfinite(coordinate),
-            Iterators.flatten(points)) || return false
+        all(is_real_coord, Iterators.flatten(points)) || return false
 
         length(points) >= 2 && points[1] == points[end] && pop!(points)
         length(points) >= 3 || return false

@@ -36,8 +36,8 @@ using StrojniSoucasti, Unitful
 
     # Obrys s otvorem; kvůli ostrým vnitřním rohům jde o síťovou aproximaci.
     body6 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [[(3, 3), (7, 3), (7, 7), (3, 7)]],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(3, 3), (7, 3), (7, 7), (3, 7)],
     )
     Wk6 = StrojniSoucasti.polygon2prurezovymodulkrut(body6; resolution=80)
     @test isfinite(Wk6) && Wk6 > 0
@@ -45,8 +45,8 @@ using StrojniSoucasti, Unitful
     # Kruh s kruhovým otvorem ověřuje nenulovou okrajovou konstantu otvoru.
     angles = range(0, 2pi; length=65)[1:end-1]
     annulus = (
-        obrys = [(cos(t), sin(t)) for t in angles],
-        otvory = [[(0.5cos(t), 0.5sin(t)) for t in reverse(angles)]],
+        [(cos(t), sin(t)) for t in angles],
+        [(0.5cos(t), 0.5sin(t)) for t in reverse(angles)],
     )
     Wk_annulus = StrojniSoucasti.polygon2prurezovymodulkrut(annulus; resolution=80)
     Wk_annulus_exact = pi / 2 * (1 - 0.5^4)
@@ -56,8 +56,9 @@ using StrojniSoucasti, Unitful
     angles_small = range(0, 2pi; length=17)[1:end-1]
     hole_at(x0) = [(x0 + 0.15cos(t), 0.15sin(t)) for t in angles_small]
     body_multi = (
-        obrys = [(-1, -1), (1, -1), (1, 1), (-1, 1)],
-        otvory = [hole_at(-0.4), hole_at(0.4)],
+        [(-1, -1), (1, -1), (1, 1), (-1, 1)],
+        hole_at(-0.4),
+        hole_at(0.4),
     )
     Wk_multi = StrojniSoucasti.polygon2prurezovymodulkrut(body_multi; resolution=60)
     @test isfinite(Wk_multi) && Wk_multi > 0

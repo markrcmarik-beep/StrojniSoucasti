@@ -48,43 +48,51 @@ using StrojniSoucasti, Unitful
     S5 = StrojniSoucasti.polygon2A([(0u"mm", 0u"mm"), (4u"mm", 0u"mm"), (4u"mm", 3u"mm"), (0u"mm", 3u"mm")])
     @test S5 == 12.0u"mm^2"
 
-    # Obrys + otvor zadane v jedne promenne
+    # Tuple bodu
+    S5t = StrojniSoucasti.polygon2A(((0, 0), (4, 0), (4, 3), (0, 3)))
+    @test S5t == 12.0
+
+    # Obrys + jeden otvor (tuple skupin bodu)
     body7 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [[(3, 3), (7, 3), (7, 7), (3, 7)]],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(3, 3), (7, 3), (7, 7), (3, 7)],
     )
     S7 = StrojniSoucasti.polygon2A(body7)
     @test S7 == 84.0
 
-    # Jeden otvor lze zadat i primo jako polygon
-    body8 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [(3, 3), (7, 3), (7, 7), (3, 7)],
-    )
+    # Obrys + jeden otvor (vektor skupin bodu)
+    body8 = [
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(3, 3), (7, 3), (7, 7), (3, 7)],
+    ]
     S8 = StrojniSoucasti.polygon2A(body8)
     @test S8 == 84.0
 
-    # Vice otvoru (kolekce polygonu)
+    # Obrys + vice otvoru (tuple skupin bodu)
     body9 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = [
-            [(1, 1), (3, 1), (3, 3), (1, 3)],   # 4
-            [(5, 5), (9, 5), (9, 9), (5, 9)],   # 16
-        ],
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
+        [(1, 1), (3, 1), (3, 3), (1, 3)],   # 4
+        [(5, 5), (9, 5), (9, 9), (5, 9)],   # 16
     )
     S9 = StrojniSoucasti.polygon2A(body9)
     @test S9 == 80.0
 
-    # Vice otvoru lze zadat i jako tuple polygonu
+    # Jedna skupina bodu v tuple (bez otvoru)
     body10 = (
-        obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-        otvory = (
-            [(1, 1), (3, 1), (3, 3), (1, 3)],
-            [(5, 5), (9, 5), (9, 9), (5, 9)],
-        ),
+        [(0, 0), (10, 0), (10, 10), (0, 10)],
     )
     S10 = StrojniSoucasti.polygon2A(body10)
-    @test S10 == 80.0
+    @test S10 == 100.0
+
+    # Matice s otvorem a Unitful s otvorem
+    S11 = StrojniSoucasti.polygon2A(([0 0; 10 0; 10 10; 0 10], [3 3; 7 3; 7 7; 3 7]))
+    @test S11 == 84.0
+
+    S12 = StrojniSoucasti.polygon2A((
+        [(0u"mm", 0u"mm"), (10u"mm", 0u"mm"), (10u"mm", 10u"mm"), (0u"mm", 10u"mm")],
+        [(3u"mm", 3u"mm"), (7u"mm", 3u"mm"), (7u"mm", 7u"mm"), (3u"mm", 7u"mm")],
+    ))
+    @test S12 == 84.0u"mm^2"
 
     @test StrojniSoucasti.polygon2A(nothing) === nothing
 
@@ -92,6 +100,7 @@ using StrojniSoucasti, Unitful
     @test_throws ArgumentError StrojniSoucasti.polygon2A([(0, 0), (1, 0)])
     @test_throws ArgumentError StrojniSoucasti.polygon2A([0 0 0; 1 1 1; 2 2 2])
     @test_throws ArgumentError StrojniSoucasti.polygon2A([(0, 0, 0), (1, 0, 0), (1, 1, 0)])
+    @test_throws ArgumentError StrojniSoucasti.polygon2A([(0, 0), (4, 4), (0, 4), (4, 0)])
 end
 
 nothing

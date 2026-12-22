@@ -67,9 +67,9 @@
 #   .sx_unit::String: jednotka pro sx
 #   .sx_info::String: popis sx
 ## Použité balíčky:
-# TOML
+# SQLite, DBInterface
 ## Použité uživatelské funkce:
-# profil_TR4HR_CSN425720.toml, num_to_string()
+# profily.db, num_to_string()
 ## Příklad:
 # prof = profilTR4HR("TR4HR 20x20x2")
 # println(prof.a)  # 20.0
@@ -79,8 +79,6 @@
 ###############################################################
 ## Použité proměnné vnitřní:
 #
-
-using TOML
 
 struct TR4HR_CSN425720
     name::String
@@ -113,38 +111,8 @@ struct TR4HR_CSN425720
     Imax_info::String # popis maximálního momentu setrvačnosti
 end
 
-const TR4HR_DB = TOML.parsefile(joinpath(cesta_profily, "profil_TR4HR_CSN425720.toml")) # Načtení databáze TR4HR z TOML souboru
 const _RHO_OCEL_KG_NA_M_NA_MM2 = 0.00785 # hustota oceli v kg/mm^3 (7.85 g/cm^3 = 0.00785 kg/mm^3)
 const _KOEF_ROHU_TR4HR = 4 - pi # koeficient pro výpočet plochy zaoblení rohů TR4HR (A_roh = _KOEF_ROHU_TR4HR * R^2)
-
-function _hmotnost_z_radku(row::Dict, idx::Int, t::Real)::Union{Nothing, Float64}
-    t_val = Float64(t) # převedení tloušťky na Float64
-
-    if haskey(row, "m")
-        m_raw = row["m"]
-        if m_raw isa AbstractVector && idx <= length(m_raw)
-            return Float64(m_raw[idx])
-        end
-    end
-
-    if haskey(row, "m_by_t")
-        m_by_t = row["m_by_t"]
-        if m_by_t isa AbstractDict
-            for key in (
-                string(t_val),
-                num_to_string(t_val),
-                string(round(t_val, digits=1)),
-                string(round(t_val, digits=2))
-            )
-                if haskey(m_by_t, key)
-                    return Float64(m_by_t[key])
-                end
-            end
-        end
-    end
-
-    return nothing
-end
 
 function _odhadni_R_z_hmotnosti(a::Real, b::Real, t::Real, m::Real)::Float64
     a_val = Float64(a)
@@ -204,23 +172,16 @@ function profil_TR4HR_CSN425720(name::AbstractString)::Union{TR4HR_CSN425720, No
         end
     end
     nadpDB === nothing && return nothing
-    haskey(TR4HR_DB, nadpDB) || return nothing
-    row = TR4HR_DB[nadpDB] # načíst řádek z DB
-    t_vec = get(row, "t", Float64[]) # dostupné tloušťky
-    if !(t in t_vec)
-        return nothing
-    end
-    idx = findfirst(==(t), t_vec) # najít index tloušťky
-    t = t_vec[idx] # vybraná tloušťka
-    R_vec = get(row, "R", nothing) # dostupné poloměry
-    m_tab = _hmotnost_z_radku(row, idx, t) # odhad hmotnosti z tabulky pro výpočet poloměru, pokud není uveden v tabulce
-    R_val = if R_vec isa AbstractVector && idx <= length(R_vec) # poloměr z tabulky
-        Float64(R_vec[idx]) # poloměr z databáze (pokud je uveden)
-    else
-        min(t + t/3, 8.0) # výchozí poloměr
-    end
+    row = _profilyNactiDB("TR4HR", nadpDB; tloustka=t)
+    row === nothing && return nothing
+    a = Float64(get(row, "a", a))
+    b = Float64(get(row, "b", b))
+    t = Float64(get(row, "t", t))
+    m_tab = get(row, "m", nothing) # hmotnost z tabulky pro výpočet poloměru
+    R_raw = get(row, "R", nothing)
+    R_val = R_raw === nothing ? min(t + t/3, 8.0) : Float64(R_raw)
 
-    ma_R_v_tabulce = R_vec isa AbstractVector && idx <= length(R_vec)
+    ma_R_v_tabulce = R_raw !== nothing
     if !ma_R_v_tabulce && m_tab !== nothing
         R_val = _odhadni_R_z_hmotnosti(a, b, t, m_tab)
     end

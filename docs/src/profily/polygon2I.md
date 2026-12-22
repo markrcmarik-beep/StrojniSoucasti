@@ -9,15 +9,16 @@ I = polygon2I(body;
                               include_centroid=false,
                               include_rings=false)
 ## Vstupní proměnné:
-- `body` - jeden z podporovaných tvarů průřezu:
+- `body` - jeden nebo více polygonů (skupin bodů):
    - vektor bodů polygonu `[ (x1, y1), (x2, y2), ... ]`,
    - vektor vektorů `[ [x1, y1], [x2, y2], ... ]`,
+   - `Tuple` bodů `( (x1, y1), (x2, y2), ... )`,
    - matice `Nx2`,
-   - pojmenovaná struktura `(obrys = ..., otvory = ...)`.
+   - `Tuple` nebo vektor více skupin bodů `(obrys, otvor1, otvor2, ...)` nebo `[obrys, otvor1, otvor2, ...]`, kde první skupina je vnější obrys a případné další skupiny jsou vnitřní otvory.
 - `include_centroid` - při hodnotě `true` přidá souřadnice těžiště `cx` a `cy` (nepovinné, výchozí hodnota `false`).
 - `include_rings` - při hodnotě `true` přidá normalizované obrysy a otvory jako položku `rings` (nepovinné, výchozí hodnota `false`).
 
-Položka `otvory` může být jeden polygon, vektor polygonů nebo `Tuple` polygonů. Souřadnice mohou být číselné nebo jednotkové hodnoty `Unitful`.
+Souřadnice mohou být číselné nebo jednotkové hodnoty `Unitful`.
 ## Výstupní proměnné:
 Výstupem je pojmenovaná struktura `NamedTuple` s položkami:
 - `Ix` - kvadratický moment průřezu vůči ose x v těžišti `[délka⁴]`.
@@ -35,8 +36,8 @@ I = polygon2I(body)
 # I.Iy = 16.0
 
 body_s_otvorem = (
-    obrys = [(0, 0), (10, 0), (10, 10), (0, 10)],
-    otvory = [[(3, 3), (7, 3), (7, 7), (3, 7)]],
+    [(0, 0), (10, 0), (10, 10), (0, 10)],
+    [(3, 3), (7, 3), (7, 7), (3, 7)],
 )
 I = polygon2I(body_s_otvorem;
                               include_centroid=true,

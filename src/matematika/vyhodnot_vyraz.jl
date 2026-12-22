@@ -1,4 +1,4 @@
-# ver: 2026-12-15
+# ver: 2026-12-22
 ## Funkce: vyhodnot_vyraz()
 ## Autor: Martin
 #
@@ -46,8 +46,8 @@ function vyhodnot_vyraz(vyraz_str::String, data::AbstractDict)
                 if op === :+
                     if length(x.args) == 2
                         return +eval_expr(x.args[2])
-                    elseif length(x.args) == 3
-                        return eval_expr(x.args[2]) + eval_expr(x.args[3])
+                    else
+                        return reduce(+, (eval_expr(arg) for arg in x.args[2:end]))
                     end
 
                 elseif op === :-

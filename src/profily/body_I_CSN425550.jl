@@ -105,6 +105,6 @@ function body_I_CSN425550(prof::I_CSN425550, uchyceni::String="ld", args...; nat
     if natoceni != 0
         obrys = bSu2b(obrys, natoceni, S=S)
     end
-    body = (obrys = obrys, otvory = ())
+    body = (obrys,)
     return body
 end

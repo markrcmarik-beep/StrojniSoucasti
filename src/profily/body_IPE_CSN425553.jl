@@ -91,6 +91,6 @@ function body_IPE_CSN425553(prof::IPE_CSN425553, uchyceni::String="ld", args...;
     if natoceni != 0
         obrys = bSu2b(obrys, natoceni, S=S)
     end
-    body = (obrys = obrys, otvory = ())
+    body = (obrys,)
     return body
 end

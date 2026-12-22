@@ -1,16 +1,17 @@
-## ver: 2026-12-17
+## ver: 2026-12-22
 # Funkce: profilyI4natoceni()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/profilyI4natoceni.jl
 ## Použité balíčky
-#
+# TOML
 ## Použité uživatelské funkce:
-#
+# StrojniSoucasti.vyhodnot_vyraz()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
+using TOML
 """
 $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profilyI4natoceni.md"), String))
 """
@@ -19,10 +20,35 @@ function profilyI4natoceni(Ix=nothing, Iy=nothing, Ixy=nothing, natoceni=0, text
         error("Musí být zadány hodnoty Ix, Iy, Ixy.")
     end
     angle = mod(natoceni, 2*pi) # Normalizace natočení do rozsahu [0, 2π)
-    Ialfa = (Ix + Iy)/2 + (Ix - Iy)/2 * cos(2*angle) + Ixy * sin(2*angle)
+
+    section = "OBECNE"
+    formula_key = "I_(Ix,Iy,Ixy,angle)"
+    profily_vzorce = TOML.parsefile(joinpath(
+        StrojniSoucasti.cesta_profily,
+        "profilyvlcn.toml",
+    ))
+    vzorec_sekce = get(profily_vzorce, section, nothing)
+    vzorec_sekce isa AbstractDict ||
+        error("V profilyvlcn.toml chybí sekce [$section].")
+
+    formula = get(vzorec_sekce, formula_key, nothing)
+    formula isa AbstractString ||
+        error("V profilyvlcn.toml chybí vzorec $formula_key v sekci [$section].")
+
+    data = Dict{Symbol,Any}(
+        :Ix => Ix,
+        :Iy => Iy,
+        :Ixy => Ixy,
+        :angle => angle,
+    )
+    Ialfa = StrojniSoucasti.vyhodnot_vyraz(String(formula), data)
+
     if text
-        vzorec = "(Ix + Iy)/2 + (Ix - Iy)/2 * cos(2*angle) + Ixy * sin(2*angle)"
-        return Ialfa, vzorec
+        text_key = "$(formula_key)_text"
+        vzorec = get(vzorec_sekce, text_key, nothing)
+        vzorec isa AbstractString ||
+            error("V profilyvlcn.toml chybí text vzorce $text_key v sekci [$section].")
+        return Ialfa, String(vzorec)
     else
         return Ialfa
     end

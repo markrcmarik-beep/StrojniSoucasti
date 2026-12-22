@@ -1,7 +1,7 @@
 ## Funkce Julia v1.13
 ###############################################################
 ## Popis funkce:
-# Vrati I_CSN425550 struct s vlastnostmi I profilu z databaze CSN425550.
+# Vrati I_CSN425550 struct s vlastnostmi I profilu z profily.db.
 # ver: 2026-09-22
 ## Funkce: profil_I_CSN425550()
 ## Autor: Martin
@@ -88,7 +88,7 @@
 #   .T_unit::String: jednotka pro souřadnice těžiště (x, y)
 #   .T_info::String: popis souřadnic těžiště (x, y)
 ## Použité balíčky:
-# TOML
+# SQLite, DBInterface
 ## Použité uživatelské funkce:
 #
 ## Příklad:
@@ -96,8 +96,6 @@
 # println(prof.h)  # 100.0
 # println(prof.b)  # 50.0
 ###############################################################
-
-using TOML
 
 isdefined(@__MODULE__, :_profil_i_key_candidates) # funkce pro generování kandidátských klíčů pro hledání v tabulce profilů
 
@@ -187,8 +185,6 @@ struct I_CSN425550
     T_info::String
 end
 
-const I_DB_CSN425550 = TOML.parsefile(joinpath(cesta_profily, "profil_I_CSN425550.toml"))
-
 function profil_I_CSN425550(name::AbstractString)::Union{I_CSN425550, Nothing}
     s = uppercase(strip(name))
     s = replace(s, r"\s+" => "")
@@ -197,9 +193,8 @@ function profil_I_CSN425550(name::AbstractString)::Union{I_CSN425550, Nothing}
     m === nothing && return nothing
 
     size_raw = String(m.captures[1])
-    key_candidates = _profil_i_key_candidates("I", size_raw)
-
-    row, key = _profil_i_find_row(I_DB_CSN425550, key_candidates)
+    key = string("I", _profil_i_num_key(parse(Float64, size_raw)))
+    row = _profilyNactiDB("I", key)
     row === nothing && return nothing
 
     size_part = key[2:end]

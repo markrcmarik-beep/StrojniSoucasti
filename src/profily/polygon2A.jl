@@ -7,7 +7,7 @@
 ## Použité balíčky
 #
 ## Použité uživatelské funkce:
-# polygon_metrics()
+# polygon_metrics(), polygon4test(), polygon4prunik()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
@@ -16,38 +16,22 @@ $(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "polygon2A.md"),
 """
 function polygon2A(body)
     body === nothing && return nothing
+    if polygon4test(body, 2) == false
+        throw(ArgumentError("`body` musi byt polygon nebo kolekce polygonu (obrys a volitelne otvory)."))
+    elseif polygon4prunik(body) == false
+        throw(ArgumentError("Polygon je prunikovy, tj. obsahuje prunikove body."))
+    end
 
     is_point(p) = (p isa Tuple || p isa AbstractVector) && length(p) == 2
+    is_polygon(p) =
+        p isa AbstractMatrix ||
+        ((p isa AbstractVector || p isa Tuple) && length(p) >= 3 && all(is_point, p))
+    to_polygon(p) = p isa Tuple ? collect(p) : p
 
-    normalize_openings(otvory) = begin
-        if otvory isa AbstractMatrix
-            return (otvory,)
-        elseif otvory isa AbstractVector || otvory isa Tuple
-            isempty(otvory) && return ()
-            is_point(first(otvory)) && return (otvory,)
-            for otvor in otvory
-                if !(otvor isa AbstractVector || otvor isa AbstractMatrix || otvor isa Tuple)
-                    throw(ArgumentError(
-                        "Kazdy otvor musi byt polygon (vektor bodu nebo matice Nx2).",
-                    ))
-                end
-            end
-            return otvory
-        end
-        throw(ArgumentError("`otvory` musi byt polygon nebo kolekce polygonu."))
+    polygons = is_polygon(body) ? (body,) : body
+    S = polygon_metrics(to_polygon(first(polygons))).S
+    for otvor in Iterators.drop(polygons, 1)
+        S -= polygon_metrics(to_polygon(otvor)).S
     end
-
-    if body isa NamedTuple{(:obrys, :otvory)}
-        S = polygon_metrics(body.obrys).S
-        for otvor in normalize_openings(body.otvory)
-            S -= polygon_metrics(otvor).S
-        end
-        return S
-    elseif body isa AbstractVector || body isa AbstractMatrix
-        return polygon_metrics(body).S
-    end
-
-    throw(ArgumentError(
-        "`body` musi byt polygon nebo NamedTuple s polozkami `obrys` a `otvory`.",
-    ))
+    return S
 end

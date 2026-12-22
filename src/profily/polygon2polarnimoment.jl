@@ -31,12 +31,7 @@ function polygon2polarnimoment(body::Nothing)
     return nothing
 end
 
-function polygon2polarnimoment(body::Union{AbstractVector,AbstractMatrix})
-    m = polygon2I(body)
-    return m.Ix + m.Iy
-end
-
-function polygon2polarnimoment(body::NamedTuple{(:obrys, :otvory)})
+function polygon2polarnimoment(body::Union{AbstractVector,AbstractMatrix,Tuple})
     m = polygon2I(body)
     return m.Ix + m.Iy
 end
