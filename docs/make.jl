@@ -1,4 +1,4 @@
-# ver: 2026-12-22
+# ver: 2026-12-24
 # skript pro sestavení dokumentace balíčku pomocí Documenter.jl
 using Documenter
 using StrojniSoucasti
@@ -29,6 +29,9 @@ makedocs(
         "Profily" => [
             "Prehled" => "profily/profily.md",
             "Profily - definice tvaru" => "profily/profiltvary.md",
+            "I dle ČSN 42 5550" => "profily/profil_I_CSN425550.md",
+            "IPE dle ČSN 42 5553" => "profily/profil_IPE_CSN425553.md",
+            "TR4HR dle ČSN 42 5720" => "profily/profil_TR4HR_CSN425720.md",
             "Nacteni databaze profilu" => "profily/_profilyNactiDB.md",
             "Profily - obecny vypocet" => "profily/profilyvlcn.md",
             "Plocha" => "profily/profilyvlcnS.md",

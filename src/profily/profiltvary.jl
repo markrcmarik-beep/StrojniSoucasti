@@ -1,4 +1,4 @@
-# ver: 2026-12-14
+# ver: 2026-12-24
 ## Funkce: profiltvary()
 ## Autor: Martin
 #
@@ -53,9 +53,12 @@ function profiltvary(inputStr::AbstractString)
                 else
                     dims[:R] = 0u"mm"
                 end
+                dims[:R_unit] = "mm"
                 dims[:info] = m.captures[1]
                 dims[:a] = a * u"mm"
+                dims[:a_unit] = "mm"
                 dims[:b] = b * u"mm"
+                dims[:b_unit] = "mm"
                 dims[:standard] = "ČSN"
                 dims[:material] = nothing
                 return true
@@ -88,7 +91,9 @@ function profiltvary(inputStr::AbstractString)
                 end
                 dims[:info] = "KR"
                 dims[:D] = D * u"mm"
+                dims[:D_unit] = "mm"
                 dims[:d] = d * u"mm"
+                dims[:d_unit] = "mm"
                 dims[:standard] = "ČSN"
                 dims[:material] = nothing
                 return true
@@ -107,8 +112,11 @@ function profiltvary(inputStr::AbstractString)
                 end
                 dims[:info] = "TRKR"
                 dims[:D] = D * u"mm"
+                dims[:D_unit] = "mm"
                 dims[:t] = t * u"mm"
+                dims[:t_unit] = "mm"
                 dims[:d] = (D - 2t) * u"mm"
+                dims[:d_unit] = "mm"
                 dims[:standard] = "ČSN"
                 dims[:material] = nothing
                 return true
@@ -123,9 +131,13 @@ function profiltvary(inputStr::AbstractString)
                 s = parse(Float64, m.captures[1])
                 dims[:info] = "6HR"
                 dims[:s] = s * u"mm" # Vzdálenost mezi protilehlými stranami šestihranu
+                dims[:s_unit] = "mm"
                 dims[:a] = s / sqrt(3) * u"mm" # Délka strany šestihranu
+                dims[:a_unit] = "mm"
                 dims[:e] = s / sqrt(3)*2 * u"mm" # Vzdálenost mezi protilehlými vrcholy šestihranu
+                dims[:e_unit] = "mm"
                 dims[:R] = 0u"mm"
+                dims[:R_unit] = "mm"
                 dims[:standard] = "ČSN"
                 dims[:material] = nothing
                 return true
@@ -149,11 +161,17 @@ function profiltvary(inputStr::AbstractString)
                 dims[:info] = "I"
                 dims[:serie] = A.serie
                 dims[:b] = A.b * u"mm"
+                dims[:b_unit] = "mm"
                 dims[:h] = A.h * u"mm"
+                dims[:h_unit] = "mm"
                 dims[:t1] = A.t1 * u"mm"
+                dims[:t1_unit] = "mm"
                 dims[:t2] = A.t2 * u"mm"
+                dims[:t2_unit] = "mm"
                 dims[:R] = A.R * u"mm"
+                dims[:R_unit] = "mm"
                 dims[:R1] = A.R1 * u"mm"
+                dims[:R1_unit] = "mm"
                 dims[:standard] = A.standard
                 dims[:material] = A.material
                 return true
@@ -186,9 +204,13 @@ function profiltvary(inputStr::AbstractString)
                 if A !== nothing
                     dims[:info] = "TR4HR"
                     dims[:a] = A.a * u"mm"
+                    dims[:a_unit] = "mm"
                     dims[:b] = A.b * u"mm"
+                    dims[:b_unit] = "mm"
                     dims[:t] = A.t * u"mm"
+                    dims[:t_unit] = "mm"
                     dims[:R] = A.R * u"mm"
+                    dims[:R_unit] = "mm"
                     dims[:standard] = A.standard
                     dims[:material] = A.material
                 else
@@ -197,12 +219,17 @@ function profiltvary(inputStr::AbstractString)
                     end
                     dims[:info] = "TR4HR"
                     dims[:a] = a * u"mm"
+                    dims[:a_unit] = "mm"
                     dims[:b] = b * u"mm"
+                    dims[:b_unit] = "mm"
                     dims[:t] = t * u"mm"
+                    dims[:t_unit] = "mm"
                     if r !== nothing
                         dims[:R] = r * u"mm"
+                        dims[:R_unit] = "mm"
                     else
                         dims[:R] = 0u"mm"
+                        dims[:R_unit] = "mm"
                     end
                     dims[:standard] = "ČSN"
                     dims[:material] = nothing
@@ -234,9 +261,13 @@ function profiltvary(inputStr::AbstractString)
                 if A !== nothing
                     dims[:info] = "TR4HR"
                     dims[:a] = A.a * u"mm"
+                    dims[:a_unit] = "mm"
                     dims[:b] = A.b * u"mm"
+                    dims[:b_unit] = "mm"
                     dims[:t] = A.t * u"mm"
+                    dims[:t_unit] = "mm"
                     dims[:R] = A.R * u"mm"
+                    dims[:R_unit] = "mm"
                     dims[:standard] = A.standard
                     dims[:material] = A.material
                 else
@@ -245,12 +276,17 @@ function profiltvary(inputStr::AbstractString)
                     end
                     dims[:info] = "TR4HR"
                     dims[:a] = a * u"mm"
+                    dims[:a_unit] = "mm"
                     dims[:b] = b * u"mm"
+                    dims[:b_unit] = "mm"
                     dims[:t] = t * u"mm"
+                    dims[:t_unit] = "mm"
                     if r !== nothing
                         dims[:R] = r * u"mm"
+                        dims[:R_unit] = "mm"
                     else
                         dims[:R] = 0u"mm"
+                        dims[:R_unit] = "mm"
                     end
                     dims[:standard] = "ČSN"
                     dims[:material] = nothing

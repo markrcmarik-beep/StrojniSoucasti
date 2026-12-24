@@ -1,104 +1,16 @@
-## Funkce Julia v1.13
-###############################################################
-## Popis funkce:
-# Vrati I_CSN425550 struct s vlastnostmi I profilu z profily.db.
-# ver: 2026-09-22
-## Funkce: profil_I_CSN425550()
+## ver: 2026-12-24
+# Funkce: profil_I_CSN425550()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/profil_I_CSN425550.jl
+## Použité balíčky
 #
-## Vzor:
-## vystupni_promenne = profil_I_CSN425550(vstupni_promenne)
-## Vstupní proměnné:
-# - name::AbstractString: Oznaceni profilu (napr. "I100", "I 100")
-## Výstupní proměnné:
-# - I_CSN425550 struct s vlastnostmi profilu nebo nothing, pokud profil neexistuje.
-#   Pokud profil existuje, struct obsahuje následující pole: (do nedefinované hodnoty uloženo nothing)
-#   .name::String: název profilu
-#   .serie::String: série profilu (např. "I")
-#   .standard::String: norma (např. "ČSN 42 5550")
-#   .standard_info::String: textový popis normy
-#   .zkratka::String: zkratka pro rychlejší hledání v tabulce
-#   .zkratka_info::String: popis zkratky - textová informace
-#   .h::Float64: výška profilu [mm]
-#   .h_unit::String: jednotka pro výšku
-#   .h_info::String: popis výšky
-#   .b::Float64: šířka pásnice [mm]
-#   .b_unit::String: jednotka pro šířku pásnice
-#   .b_info::String: popis šířky pásnice
-#   .t1::Float64: tloušťka stojiny [mm]
-#   .t1_unit::String: jednotka pro tloušťku stojiny
-#   .t1_info::String: popis tloušťky stojiny
-#   .t2::Float64: střední tloušťka pásnice [mm]
-#   .t2_unit::String: jednotka pro střední tloušťku pásnice
-#   .t2_info::String: popis střední tloušťky pásnice
-#   .R::Float64: poloměr zaoblení výškové spojnice [mm]
-#   .R_unit::String: jednotka pro poloměr zaoblení výškové spoj
-#   .R_info::String: popis poloměru zaoblení výškové spojnice
-#   .R1::Float64: poloměr zaoblení vnitřní šířky pásnice [mm]
-#   .R1_unit::String: jednotka pro poloměr zaoblení vnitřní šířky pásnice
-#   .R1_info::String: popis poloměru zaoblení vnitřní šířky pásnice
-#   .sp::Float64: sklon příruby [%]
-#   .sp_unit::String: jednotka pro sklon příruby
-#   .sp_info::String: popis sklonu příruby
-#   .m::Float64: hmotnost [kg/m]
-#   .m_unit::String: jednotka pro hmotnost
-#   .m_info::String: popis hmotnosti
-#   .material::Vector{String}: pole textových hodnot materiálů, pro které je profil dostupný
-#   .material_info::String: popis materiálů
-#   .S::Float64: plocha průřezu [mm^2]
-#   .S_unit::String: jednotka pro plochu průřezu
-#   .S_info::String: popis plochy průřezu
-#   .Ix::Float64: moment setrvačnosti podle osy x [mm^4]
-#   .Ix_unit::String: jednotka pro moment setrvačnosti podle osy x
-#   .Ix_info::String: popis momentu setrvačnosti podle osy x
-#   .Wx::Float64: průřezový modul podle osy x [mm^3]
-#   .Wx_unit::String: jednotka pro průřezový modul podle osy x
-#   .Wx_info::String: popis průřezového modulu podle osy x
-#   .ix::Float64: poloměr setrvačnosti podle osy x [mm]
-#   .ix_unit::String: jednotka pro poloměr setrvačnosti podle osy x
-#   .ix_info::String: popis poloměru setrvačnosti podle osy x
-#   .Iy::Float64: moment setrvačnosti podle osy y [mm^4]
-#   .Iy_unit::String: jednotka pro moment setrvačnosti podle osy y
-#   .Iy_info::String: popis momentu setrvačnosti podle osy y
-#   .Ixy::Float64: kvadratický moment setrvačnosti Ixy [mm^4]
-#   .Ixy_unit::String: jednotka pro kvadratický moment setrvačnosti Ixy
-#   .Ixy_info::String: popis kvadratického momentu setrvačnosti Ixy
-#   .Imin::Float64: minimální moment setrvačnosti [mm^4]
-#   .Imin_unit::String: jednotka pro minimální moment setrvačnosti
-#   .Imin_info::String: popis minimálního momentu setrvačnosti
-#   .Imax::Float64: maximální moment setrvačnosti [mm^4]
-#   .Imax_unit::String: jednotka pro maximální moment setrvačnosti
-#   .Imax_info::String: popis maximálního momentu setrvačnosti
-#   .Wy::Float64: průřezový modul podle osy y [mm^3]
-#   .Wy_unit::String: jednotka pro průřezový modul podle osy y
-#   .Wy_info::String: popis průřezového modulu podle osy y
-#   .iy::Float64: poloměr setrvačnosti podle osy y [mm]
-#   .iy_unit::String: jednotka pro poloměr setrvačnosti podle osy y
-#   .iy_info::String: popis poloměru setrvačnosti podle osy y
-#   .Sx::Float64: statický moment podle osy x [mm^3]
-#   .Sx_unit::String: jednotka pro statický moment podle osy x
-#   .Sx_info::String: popis statického momentu podle osy x
-#   .sx::Float64: staticka hodnota sx [mm]
-#   .sx_unit::String: jednotka pro sx
-#   .sx_info::String: popis sx
-#   .T::Vector{Float64}: souřadnice těžiště (x, y) [mm]
-#   .T_unit::String: jednotka pro souřadnice těžiště (x, y)
-#   .T_info::String: popis souřadnic těžiště (x, y)
-## Použité balíčky:
-# SQLite, DBInterface
 ## Použité uživatelské funkce:
-#
-## Příklad:
-# prof = profil_I_CSN425550("I 100")
-# println(prof.h)  # 100.0
-# println(prof.b)  # 50.0
+# _profilyNactiDB()
 ###############################################################
-
-isdefined(@__MODULE__, :_profil_i_key_candidates) # funkce pro generování kandidátských klíčů pro hledání v tabulce profilů
-
+## Použité proměnné vnitřní:
+#
 struct I_CSN425550
     name::String # např. "I 100"
     serie::String # např. "I"
@@ -184,7 +96,9 @@ struct I_CSN425550
     T_unit::String
     T_info::String
 end
-
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profil_I_CSN425550.md"), String))
+"""
 function profil_I_CSN425550(name::AbstractString)::Union{I_CSN425550, Nothing}
     s = uppercase(strip(name))
     s = replace(s, r"\s+" => "")
@@ -194,7 +108,7 @@ function profil_I_CSN425550(name::AbstractString)::Union{I_CSN425550, Nothing}
 
     size_raw = String(m.captures[1])
     key = string("I", _profil_i_num_key(parse(Float64, size_raw)))
-    row = _profilyNactiDB("I", key)
+    row = _profilyNactiDB("I", key; norma="ČSN 42 5550")
     row === nothing && return nothing
 
     size_part = key[2:end]

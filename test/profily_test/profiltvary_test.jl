@@ -1,4 +1,4 @@
-# ver: 2026-12-14
+# ver: 2026-12-24
 using StrojniSoucasti, Unitful, Test
 
 @testset "profiltvary" begin
@@ -18,7 +18,7 @@ using StrojniSoucasti, Unitful, Test
             @test dims[:R] == r * u"mm"
             @test dims[:standard] == "ČSN"
             @test dims[:material] === nothing
-            @test Set(keys(dims)) == Set((:info, :a, :b, :R, :standard, :material))
+            @test Set(keys(dims)) == Set((:info, :a, :b, :R, :a_unit, :b_unit, :R_unit, :standard, :material))
         end
     end
 

@@ -1,85 +1,16 @@
-## Funkce Julia v1.13
-###############################################################
-## Popis funkce:
-# Vrátí TR4HR_CSN425720 struct s vlastnostmi profilu TR4HR z databáze.
-# ver: 2026-09-22
-## Funkce: profilTR4HR()
+## ver: 2026-12-24
+# Funkce: profil_TR4HR_CSN425720()
 ## Autor: Martin
 #
 ## Cesta uvnitř balíčku:
 # StrojniSoucasti/src/profily/profil_TR4HR_CSN425720.jl
+## Použité balíčky
 #
-## Vzor:
-## vystupni_promenne = profilTR4HR(vstupni_promenne)
-## Vstupní proměnné:
-# - name::AbstractString: Označení profilu (např. "TR4HR 20x20x2", "TR4HR20x2")
-## Výstupní proměnné:
-# - TR4HR_CSN425720 struct s vlastnostmi profilu nebo nothing, pokud profil neexistuje.
-#   Pokud profil existuje, struct obsahuje nasledujici pole: (do nedefinované hodnoty uloženo nothing)
-#   .name::String: Název profilu
-#   .standard::String: Norma (nepovinné)
-#   .standard_info::String: Textový popis normy (nepovinné)
-#   .zkratka::String: zkratka pro rychlejší hledání v tabulce
-#   .zkratka_info::String: popis zkratky - textová informace
-#   .a::Float64: Rozměr a
-#   .b::Float64: Rozměr b
-#   .t::Float64: Tloušťka
-#   .R::Float64: Poloměr (buď z databáze, nebo vypočítaný jako min(t + t/3, 8.0))
-#   .m::Float64: hmotnost [kg/m]
-#   .m_unit::String: jednotka pro hmotnost
-#   .m_info::String: popis hmotnosti
-#   .material::Vector{String}: pole textových hodnot materiálů, pro které je profil dostupný
-#   .material_info::String: popis materiálů
-#   .S::Float64: plocha průřezu [mm^2]
-#   .S_unit::String: jednotka pro plochu průřezu
-#   .S_info::String: popis plochy průřezu
-#   .Ix::Float64: moment setrvačnosti podle osy x [mm^4]
-#   .Ix_unit::String: jednotka pro moment setrvačnosti podle osy x
-#   .Ix_info::String: popis momentu setrvačnosti podle osy x
-#   .Wx::Float64: průřezový modul podle osy x [mm^3]
-#   .Wx_unit::String: jednotka pro průřezový modul podle osy x
-#   .Wx_info::String: popis průřezového modulu podle osy x
-#   .ix::Float64: poloměr setrvačnosti podle osy x [mm]
-#   .ix_unit::String: jednotka pro poloměr setrvačnosti podle osy x
-#   .ix_info::String: popis poloměru setrvačnosti podle osy x
-#   .Iy::Float64: moment setrvačnosti podle osy y [mm^4]
-#   .Iy_unit::String: jednotka pro moment setrvačnosti podle osy y
-#   .Iy_info::String: popis momentu setrvačnosti podle osy y
-#   .Ixy::Float64: kvadratický moment setrvačnosti Ixy [mm^4]
-#   .Ixy_unit::String: jednotka pro kvadratický moment setrvačnosti Ixy
-#   .Ixy_info::String: popis kvadratického momentu setrvačnosti Ixy
-#   .Imin::Float64: minimální moment setrvačnosti [mm^4]
-#   .Imin_unit::String: jednotka pro minimální moment setrvačnosti
-#   .Imin_info::String: popis minimálního momentu setrvačnosti
-#   .Imax::Float64: maximální moment setrvačnosti [mm^4]
-#   .Imax_unit::String: jednotka pro maximální moment setrvačnosti
-#   .Imax_info::String: popis maximálního momentu setrvačnosti
-#   .Wy::Float64: průřezový modul podle osy y [mm^3]
-#   .Wy_unit::String: jednotka pro průřezový modul podle osy y
-#   .Wy_info::String: popis průřezového modulu podle osy y
-#   .iy::Float64: poloměr setrvačnosti podle osy y [mm]
-#   .iy_unit::String: jednotka pro poloměr setrvačnosti podle osy y
-#   .iy_info::String: popis poloměru setrvačnosti podle osy y
-#   .Sx::Float64: statický moment podle osy x [mm^3]
-#   .Sx_unit::String: jednotka pro statický moment podle osy x
-#   .Sx_info::String: popis statického momentu podle osy x
-#   .sx::Float64: staticka hodnota sx [mm]
-#   .sx_unit::String: jednotka pro sx
-#   .sx_info::String: popis sx
-## Použité balíčky:
-# SQLite, DBInterface
 ## Použité uživatelské funkce:
-# profily.db, num_to_string()
-## Příklad:
-# prof = profilTR4HR("TR4HR 20x20x2")
-# println(prof.a)  # 20.0
-# println(prof.b)  # 20.0
-# println(prof.t)  # 2.0
-# println(prof.R)  # 2.666...
+# _profilyNactiDB()
 ###############################################################
 ## Použité proměnné vnitřní:
 #
-
 struct TR4HR_CSN425720
     name::String
     series::String
@@ -111,33 +42,44 @@ struct TR4HR_CSN425720
     Imax_info::String # popis maximálního momentu setrvačnosti
 end
 
-const _RHO_OCEL_KG_NA_M_NA_MM2 = 0.00785 # hustota oceli v kg/mm^3 (7.85 g/cm^3 = 0.00785 kg/mm^3)
-const _KOEF_ROHU_TR4HR = 4 - pi # koeficient pro výpočet plochy zaoblení rohů TR4HR (A_roh = _KOEF_ROHU_TR4HR * R^2)
+"""
+$(read(joinpath(@__DIR__, "..", "..", "docs", "src", "profily", "profil_TR4HR_CSN425720.md"), String))
+"""
+function profil_TR4HR_CSN425720(name::AbstractString)::Union{TR4HR_CSN425720, Nothing}
 
-function _odhadni_R_z_hmotnosti(a::Real, b::Real, t::Real, m::Real)::Float64
-    a_val = Float64(a)
-    b_val = Float64(b)
-    t_val = Float64(t)
-    m_val = Float64(m)
-    t_val <= 0 && return 0.0
+    rho_ocel_kg_na_m_na_mm2 = 0.00785 # hustota oceli v kg/mm^3 (7.85 g/cm^3 = 0.00785 kg/mm^3)
+    koef_rohu_tr4hr = 4 - pi # koeficient pro výpočet plochy zaoblení rohů TR4HR
 
-    # Cilova plocha z tabulkove hmotnosti [kg/m] pro ocel ~7850 kg/m^3.
-    A_cil = m_val / _RHO_OCEL_KG_NA_M_NA_MM2 # [mm^2]
-    A0 = a_val*b_val - (a_val - 2t_val)*(b_val - 2t_val) # plocha TR4HR bez zaobleni rohu
-    A_cil >= A0 && return 0.0
+    function odhadni_R_z_hmotnosti(a::Real, b::Real, t::Real, m::Real)::Float64
+        a_val = Float64(a)
+        b_val = Float64(b)
+        t_val = Float64(t)
+        m_val = Float64(m)
+        t_val <= 0 && return 0.0
 
-    delta = A0 - A_cil
-    delta_v_t = _KOEF_ROHU_TR4HR * t_val^2
-    R = if delta <= delta_v_t
-        sqrt(delta / _KOEF_ROHU_TR4HR)
-    else
-        (delta / _KOEF_ROHU_TR4HR + t_val^2) / (2t_val)
+        # Cílová plocha z tabulkové hmotnosti [kg/m] pro ocel ~7850 kg/m^3.
+        A_cil = m_val / rho_ocel_kg_na_m_na_mm2 # [mm^2]
+        A0 = a_val*b_val - (a_val - 2t_val)*(b_val - 2t_val) # plocha TR4HR bez zaoblení rohů
+        A_cil >= A0 && return 0.0
+
+        delta = A0 - A_cil
+        delta_v_t = koef_rohu_tr4hr * t_val^2
+        R = if delta <= delta_v_t
+            sqrt(delta / koef_rohu_tr4hr)
+        else
+            (delta / koef_rohu_tr4hr + t_val^2) / (2t_val)
+        end
+
+        return clamp(R, 0.0, min(a_val, b_val)/2)
     end
 
-    return clamp(R, 0.0, min(a_val, b_val)/2)
-end
-
-function profil_TR4HR_CSN425720(name::AbstractString)::Union{TR4HR_CSN425720, Nothing}
+    function num_to_string(x::Float64)::String
+        if x == floor(x)
+            return string(Int(x))  # celočíslo bez tečky
+        else
+            return string(x)  # desetinné číslo
+        end
+    end
 
     name = uppercase(strip(name)) # velká písmena
     name = replace(name, r"\s+" => "")   # odstranění všech mezer
@@ -172,7 +114,7 @@ function profil_TR4HR_CSN425720(name::AbstractString)::Union{TR4HR_CSN425720, No
         end
     end
     nadpDB === nothing && return nothing
-    row = _profilyNactiDB("TR4HR", nadpDB; tloustka=t)
+    row = _profilyNactiDB("TR4HR", nadpDB; norma="ČSN 42 5720", tloustka=t)
     row === nothing && return nothing
     a = Float64(get(row, "a", a))
     b = Float64(get(row, "b", b))
@@ -183,7 +125,7 @@ function profil_TR4HR_CSN425720(name::AbstractString)::Union{TR4HR_CSN425720, No
 
     ma_R_v_tabulce = R_raw !== nothing
     if !ma_R_v_tabulce && m_tab !== nothing
-        R_val = _odhadni_R_z_hmotnosti(a, b, t, m_tab)
+        R_val = odhadni_R_z_hmotnosti(a, b, t, m_tab)
     end
 
     return TR4HR_CSN425720(
@@ -216,13 +158,4 @@ function profil_TR4HR_CSN425720(name::AbstractString)::Union{TR4HR_CSN425720, No
         "mm^4", # jednotka pro maximální moment setrvačnosti
         "maximální moment setrvačnosti [mm^4]" # popis maximálního momentu setrvačnosti
     )
-end
-
-# Pomocná funkce pro konverzi čísla na string bez zbytečných nul
-function num_to_string(x::Float64)::String
-    if x == floor(x)
-        return string(Int(x))  # celočíslo bez tečky
-    else
-        return string(x)  # desetinné číslo
-    end
 end

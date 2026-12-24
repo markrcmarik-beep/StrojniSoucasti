@@ -27,6 +27,12 @@ using StrojniSoucasti
 
 Doplňující dokumentace je ve složce `docs/`.
 
+## Editor databáze profilů
+
+Lokální webový editor databáze `profily.db` je ve složce
+[`tools/profily-editor`](tools/profily-editor/README.md). Vyžaduje PHP 8.1+
+s rozšířením `pdo_sqlite`.
+
 ## Kompatibilita
 
 - Julia `1.13`
